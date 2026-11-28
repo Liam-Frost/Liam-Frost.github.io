@@ -22,10 +22,20 @@ class PublicStatusTests(unittest.TestCase):
         rows = status.public_rows({"targets": [self.row(actual_revision="b" * 40)]}, REV)
         self.assertEqual(rows[0]["status"], "degraded")
 
-    def test_missing_report_emits_all_five_degraded_targets(self):
+    def test_missing_report_emits_all_four_degraded_regional_targets(self):
         rows = status.public_rows({}, REV)
-        self.assertEqual(len(rows), 5)
+        self.assertEqual([row["id"] for row in rows], list("ABCD"))
         self.assertTrue(all(row["status"] == "degraded" for row in rows))
+
+    def test_retired_target_is_ignored_and_later_target_keeps_its_own_status(self):
+        report = {"targets": [self.row(id="D", status="retired"), self.row(id="E")]}
+        rows = status.public_rows(report, REV)
+        self.assertEqual([row["label"] for row in rows], ["Target " + index for index in "ABCD"])
+        self.assertEqual(rows[-1]["status"], "success")
+        self.assertEqual(rows[-1]["actual_revision"], REV)
+
+        report = {"targets": [self.row(id="D")]}
+        self.assertEqual(status.public_rows(report, REV)[-1]["status"], "degraded")
 
     def test_unverified_matching_version_is_degraded(self):
         self.assertEqual(status.public_rows({"targets": [self.row(status="degraded")]}, REV)[0]["status"], "degraded")
@@ -45,7 +55,8 @@ class PublicStatusTests(unittest.TestCase):
         self.assertTrue(all(row["status"] == "degraded" for row in status.public_rows([], REV)))
 
     def test_secondary_requires_matching_verified_revision(self):
-        self.assertEqual(status.secondary_row({"status": "success", "revision": REV}, REV)["status"], "success")
+        row = status.secondary_row({"status": "success", "revision": REV}, REV)
+        self.assertEqual((row["id"], row["label"], row["status"]), ("E", "Target E", "success"))
         for report in ({}, {"status": "success", "revision": "b" * 40},
                        {"status": "degraded", "revision": REV, "private": "hidden"}):
             row = status.secondary_row(report, REV)

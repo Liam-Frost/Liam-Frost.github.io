@@ -13,10 +13,9 @@ def public_rows(report, expected):
     raw = report.get("targets", []) if isinstance(report, dict) else []
     source = {row.get("id"): row for row in raw if isinstance(row, dict)}
     rows = []
-    for target in "ABCDE":
-        row = source.get(target, {})
-        if target == "D" and row.get("status") == "retired":
-            continue
+    # The producer retains historical IDs; display only active targets in order.
+    for target, producer_id in zip("ABCD", "ABCE"):
+        row = source.get(producer_id, {})
         actual = safe_revision(row.get("actual_revision"))
         healthy = row.get("status") == "success" and actual == expected and row.get("expected_revision") == expected
         rows.append({"id": target, "label": "Target " + target,
@@ -37,7 +36,7 @@ def read_report(path):
 def secondary_row(report, expected):
     actual = safe_revision(report.get("revision"))
     ready = report.get("status") == "success" and actual == expected
-    return {"id": "F", "label": "Target F", "status": "success" if ready else "degraded",
+    return {"id": "E", "label": "Target E", "status": "success" if ready else "degraded",
             "expected_revision": expected, "actual_revision": actual,
             "publication": "success" if ready else "failed"}
 
