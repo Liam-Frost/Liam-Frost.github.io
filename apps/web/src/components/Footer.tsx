@@ -27,6 +27,7 @@ export default function Footer() {
     pickLocalized(copyright?.owner ?? {}, lang) ||
     pickLocalized(settings?.identity.name ?? {}, lang) ||
     site.nameLatin;
+  const role = pickLocalized(settings?.profile?.role ?? site.role, lang).trim();
   const year = useMemo(() => new Date().getFullYear(), []);
 
   return (
@@ -37,7 +38,7 @@ export default function Footer() {
           ? `${copyright.startYear}–${year}`
           : year}{" "}
         {owner}
-        {copyright?.showRole !== false ? ` · ${pickLocalized(site.role, lang)}` : ""} ·{" "}
+        {copyright?.showRole !== false && role ? ` · ${role}` : ""} ·{" "}
         <Link to="/privacy">{t("footer.privacy")}</Link>
         {(settings?.footer.links ?? []).map((link) => {
           const label = pickLocalized(link.label, lang);

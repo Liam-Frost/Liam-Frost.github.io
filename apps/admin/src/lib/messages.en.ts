@@ -565,6 +565,13 @@ export const en: Record<string, string> = {
   机构: "Organisation",
   "机构 / 工作室": "Organisation / studio",
   基本资料: "Basic details",
+  首页简介: "Homepage introduction",
+  "编辑首页的职业标签和个人简介。职业标签用竖线分隔。":
+    "Edit the homepage roles and biography. Separate roles with a vertical bar.",
+  职业标签: "Roles",
+  个人简介: "Biography",
+  隐藏职业标签: "Hide roles",
+  隐藏个人简介: "Hide biography",
   集: "Episodes",
   "集成与 API": "Integrations and API",
   "技术已添加，图标未上传": "Technology added; icon not uploaded",

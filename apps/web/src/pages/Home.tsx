@@ -59,7 +59,8 @@ export default function HomePage() {
 
   const navigate = useNavigate();
   // The line above the title: the roles, e.g. "全栈工程师 · 摄影爱好者 · 音乐爱好者".
-  const roles = pickLocalized(site.role, lang)
+  const bio = pickLocalized(settings?.profile?.bio ?? site.bio, lang);
+  const roles = pickLocalized(settings?.profile?.role ?? site.role, lang)
     .split("|")
     .map((role) => role.trim())
     .filter(Boolean);
@@ -152,7 +153,7 @@ export default function HomePage() {
               </Reveal>
 
               <Reveal className="heroBio">
-                <p className="heroSubtitle">{pickLocalized(site.bio, lang)}</p>
+                {bio ? <p className="heroSubtitle">{bio}</p> : null}
               </Reveal>
 
               <Reveal after className="heroPortrait">
