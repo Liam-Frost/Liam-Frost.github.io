@@ -59,7 +59,7 @@ export const offlineMediaSources: MediaSources = {
 export type TestServerOptions = {
   adminDistDir?: string;
   webDistDir?: string;
-  /** Defaults to none (seed mode). */
+  /** Defaults to none (no database). */
   photos?: PhotoRepository | null;
   /** Defaults to none. */
   assets?: AssetRepository | null;

@@ -64,59 +64,9 @@ export const ABOUT_LIMITS = {
 
 /** The content before the first save, and the site's fallback without the API. */
 export const DEFAULT_ABOUT: AboutContent = {
-  manifestos: [
-    {
-      id: "churchill-change",
-      text: {
-        en: "To improve is to change; to be perfect is to *change often*.",
-        zh: "变则善，*常变则至善*。",
-        "zh-Hant": "變則善，*常變則至善*。",
-        fr: "S’améliorer, c’est changer ; être parfait, c’est *changer souvent*.",
-        ja: "向上とは変化であり、完璧とは*頻繁に変化すること*だ。"
-      },
-      attribution: {
-        en: "Winston Churchill",
-        zh: "温斯顿·丘吉尔",
-        "zh-Hant": "溫斯頓·邱吉爾",
-        fr: "Winston Churchill",
-        ja: "ウィンストン・チャーチル"
-      },
-      visible: true
-    }
-  ],
-  rotation: { mode: "fixed", fixedId: "churchill-change" },
-  gear: [
-    {
-      id: "camera",
-      name: { zh: "相机", "zh-Hant": "相機", en: "Camera", fr: "Caméra", ja: "カメラ" },
-      visible: true,
-      items: ["Canon R5", "Canon 80D", "DJI Action 6", "iPhone 16 Pro Max"].map((name, i) => ({
-        id: `camera-${i + 1}`,
-        name,
-        visible: true
-      }))
-    },
-    {
-      id: "lens",
-      name: { zh: "镜头", "zh-Hant": "鏡頭", en: "Lens", fr: "Objectif", ja: "レンズ" },
-      visible: true,
-      items: [
-        "RF 24mm f/1.4 L VSM",
-        "RF 70-200mm f/2.8 L IS USM",
-        "EF-S 18-200mm f/3.5-5.6 IS"
-      ].map((name, i) => ({ id: `lens-${i + 1}`, name, visible: true }))
-    },
-    {
-      id: "editing",
-      name: { zh: "后期", "zh-Hant": "後期", en: "Editing", fr: "Retouche", ja: "編集" },
-      visible: true,
-      items: ["Adobe Lightroom", "Adobe Photoshop", "DaVinci Resolve"].map((name, i) => ({
-        id: `editing-${i + 1}`,
-        name,
-        visible: true
-      }))
-    }
-  ]
+  manifestos: [],
+  rotation: { mode: "fixed", fixedId: null },
+  gear: []
 };
 
 /** The public view of the content: hidden manifestos and gear dropped, a usable fixedId. */

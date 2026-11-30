@@ -113,12 +113,11 @@ Optional provider keys enable the corresponding collection sources and account i
 ### 3. Initialize and run
 
 ```sh
-npm run db:deploy
-npm run db:seed
+npm run db:init
 npm run dev
 ```
 
-`db:deploy` applies the committed migrations. `db:seed` imports the repository's example photo content into your local database; replace that content with your own before publishing a derivative site.
+Run `db:init` with a new dedicated database. The site starts empty. Sign in to the admin to set your identity, upload branding and photos, and add content. For an existing database use `db:deploy`. The collection and analytics demos are optional commands listed below.
 
 | Service     | Default address                    |
 | ----------- | ---------------------------------- |
@@ -142,10 +141,9 @@ Set the printed hash as `ADMIN_PASSWORD_HASH` in the root `.env`, and set a rand
 
 ```sh
 docker compose up -d --wait
-docker compose exec app node apps/api/dist/seed.js
 ```
 
-Open <http://localhost:8080> and <http://localhost:8080/admin>, or the configured admin path. The application applies pending migrations at startup. Database records and uploads persist in Docker volumes.
+Open <http://localhost:8080> and <http://localhost:8080/admin>, or the configured admin path. The application initializes a new database as an empty site and applies pending migrations to an existing one at startup. Database records and uploads persist in Docker volumes.
 
 This is a **local verification setup**. Production credentials, HTTPS, off-server backups, monitoring, and a tested rollback procedure must be configured before a public VPS deployment. See [full local run](docs/local-development.md#full-local-run-docker-compose).
 
@@ -161,7 +159,8 @@ This is a **local verification setup**. Production credentials, HTTPS, off-serve
 | `npm run lint`                                              | Check JavaScript, TypeScript, and React Hooks rules               |
 | `npm run format:check`                                      | Verify formatting                                                 |
 | `npm run format`                                            | Apply Prettier formatting                                         |
-| `npm run db:migrate`                                        | Create development migrations and seed photos                     |
+| `npm run db:migrate`                                        | Create and apply development migrations                           |
+| `npm run db:init`                                           | Initialize a new empty site database                              |
 | `npm run db:deploy`                                         | Apply committed migrations                                        |
 | `npm run db:seed:collection`                                | Add a sample collection (entries, songs, playlist, people, links) |
 | `npm run db:seed:analytics-demo`                            | Fill a database named `*demo*` with 60 days of sample statistics  |
@@ -176,7 +175,7 @@ apps/
   admin/           Separate admin application
   api/             Fastify service, Prisma schema, migrations, and tests
 packages/
-  content/         Photo seed data and content types
+  content/         Photo content types and localization helpers
   shared/          API types, shared constants, and path rules
 docker/            Caddy configuration, entrypoint, and smoke tests
 docs/              Setup guides, architecture, decisions, and progress

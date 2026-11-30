@@ -3,7 +3,6 @@ import { refreshPresentation, usePresentation } from "../data/usePresentation";
 import { useStack } from "../data/useStack";
 import LoadingSkeleton from "../components/LoadingSkeleton";
 import PageLoading from "../components/PageLoading";
-import { apiFetchEnabled } from "../lib/api";
 import { useContactState } from "../data/useContact";
 import ContactIcon from "../components/ContactIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -18,7 +17,6 @@ import ProjectCard from "../components/ProjectCard";
 import Reveal from "../components/Reveal";
 import TechStack from "../components/TechStack";
 import TypingAnimation from "../components/TypingAnimation";
-import { site } from "../data/site";
 import { useCollection } from "../data/useCollection";
 import { usePhotos } from "../data/usePhotos";
 import { useProjects } from "../data/useProjects";
@@ -27,10 +25,10 @@ import { stackScrollMotion } from "../lib/motion";
 
 // Greeting messages (Japanese uses \n for forced line break)
 const GREETINGS = {
-  zh: `你好，我是 ${site.nameLatin}`,
-  en: `Hi, I'm ${site.nameLatin}`,
-  fr: `Salut, je suis ${site.nameLatin}`,
-  ja: `はじめまして、\n${site.nameLatin}です`
+  zh: (name: string) => (name ? `你好，我是 ${name}` : "欢迎"),
+  en: (name: string) => (name ? `Hi, I'm ${name}` : "Welcome"),
+  fr: (name: string) => (name ? `Salut, je suis ${name}` : "Bienvenue"),
+  ja: (name: string) => (name ? `はじめまして、\n${name}です` : "ようこそ")
 };
 
 type GreetingLang = keyof typeof GREETINGS;
@@ -45,8 +43,7 @@ export default function HomePage() {
   const { photos, status: photoStatus } = usePhotos();
   const { contact, loading: contactLoading } = useContactState();
 
-  // Featured photo IDs for homepage
-  // Marked in the admin ("首页精选"); the seed content marks the original selection.
+  // Marked in the admin ("首页精选").
   const featured = useMemo(() => photos.filter((p) => p.featured), [photos]);
   // Between the introduction and the photos; hidden when there are no featured projects (or no API).
   const { projects, status: projectStatus } = useProjects();
@@ -59,8 +56,8 @@ export default function HomePage() {
 
   const navigate = useNavigate();
   // The line above the title: the roles, e.g. "全栈工程师 · 摄影爱好者 · 音乐爱好者".
-  const bio = pickLocalized(settings?.profile?.bio ?? site.bio, lang);
-  const roles = pickLocalized(settings?.profile?.role ?? site.role, lang)
+  const bio = pickLocalized(settings?.profile?.bio, lang);
+  const roles = pickLocalized(settings?.profile?.role, lang)
     .split("|")
     .map((role) => role.trim())
     .filter(Boolean);
@@ -86,12 +83,7 @@ export default function HomePage() {
     const startIdx = GREETING_ORDER.indexOf(initialGreetingLang);
     // Reorder: from startIdx to end, then from 0 to startIdx-1
     const orderedLangs = [...GREETING_ORDER.slice(startIdx), ...GREETING_ORDER.slice(0, startIdx)];
-    return orderedLangs.map((l) =>
-      GREETINGS[l].replace(
-        site.nameLatin,
-        pickLocalized(settings?.identity.name ?? {}, l) || site.nameLatin
-      )
-    );
+    return orderedLangs.map((l) => GREETINGS[l](pickLocalized(settings?.identity.name, l)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings?.identity.name]); // Keep the initial language order while reflecting edited identity.
 
@@ -128,14 +120,16 @@ export default function HomePage() {
           <div className="container">
             {/* Five blocks placed by grid areas: text left and portrait right on wide screens; on
               narrow ones an offset editorial layout (see the hero styles). */}
-            <div className="heroGrid">
-              <Reveal className="heroRolesBlock">
-                <p className="eyebrow heroRoles">
-                  {roles.map((role) => (
-                    <span key={role}>{role}</span>
-                  ))}
-                </p>
-              </Reveal>
+            <div className={settings?.avatarUrl ? "heroGrid" : "heroGrid heroGridNoPortrait"}>
+              {roles.length > 0 && (
+                <Reveal className="heroRolesBlock">
+                  <p className="eyebrow heroRoles">
+                    {roles.map((role) => (
+                      <span key={role}>{role}</span>
+                    ))}
+                  </p>
+                </Reveal>
+              )}
 
               <Reveal className="heroHead">
                 <h1 className="heroTitle">
@@ -152,26 +146,24 @@ export default function HomePage() {
                 </h1>
               </Reveal>
 
-              <Reveal className="heroBio">
-                {bio ? <p className="heroSubtitle">{bio}</p> : null}
-              </Reveal>
+              {bio && (
+                <Reveal className="heroBio">
+                  <p className="heroSubtitle">{bio}</p>
+                </Reveal>
+              )}
 
-              <Reveal after className="heroPortrait">
-                {settings?.avatarUrl ? (
+              {settings?.avatarUrl && (
+                <Reveal after className="heroPortrait">
                   <img
                     className="avatarPhoto"
                     src={settings.avatarUrl}
                     alt=""
                     fetchPriority="high"
                   />
-                ) : (
-                  <div className="avatarMark" aria-hidden="true" />
-                )}
-              </Reveal>
+                </Reveal>
+              )}
 
-              <Reveal after className="heroNumbers">
-                <HeroStats projects={projects} photos={photos} collection={collection} />
-              </Reveal>
+              <HeroStats projects={projects} photos={photos} collection={collection} />
             </div>
           </div>
 
@@ -227,38 +219,36 @@ export default function HomePage() {
           <HomeCollection collection={collection} />
         ))}
 
-      {visible.featured &&
-        (featured.length > 0 ||
-          (apiFetchEnabled && (photoStatus === "loading" || photoStatus === "seed"))) && (
-          <section className="section" id="featured">
-            <div className="container">
-              <Reveal intensity="subtle">
-                <h2 className="sectionTitle">{t("featured.title")}</h2>
-                <p className="sectionSubtitle">{t("featured.subtitle")}</p>
-              </Reveal>
+      {visible.featured && (featured.length > 0 || photoStatus === "loading") && (
+        <section className="section" id="featured">
+          <div className="container">
+            <Reveal intensity="subtle">
+              <h2 className="sectionTitle">{t("featured.title")}</h2>
+              <p className="sectionSubtitle">{t("featured.subtitle")}</p>
+            </Reveal>
 
-              {apiFetchEnabled && (photoStatus === "seed" || photoStatus === "loading") ? (
-                <LoadingSkeleton label={t("featured.title")} />
-              ) : (
-                <div className="masonry" aria-label={t("featured.title")}>
-                  {featured.map((p, idx) => (
-                    <div key={p.id} className="masonryItem">
-                      <Reveal after stagger>
-                        <PhotoCard photo={p} onOpen={openFeatured} priority={idx < 2} />
-                      </Reveal>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div style={{ marginTop: 14, display: "flex", gap: 12, flexWrap: "wrap" }}>
-                <Link className="btn btnPrimary" to="/portfolio">
-                  {t("featured.cta.all")}
-                </Link>
+            {photoStatus === "loading" ? (
+              <LoadingSkeleton label={t("featured.title")} />
+            ) : (
+              <div className="masonry" aria-label={t("featured.title")}>
+                {featured.map((p, idx) => (
+                  <div key={p.id} className="masonryItem">
+                    <Reveal after stagger>
+                      <PhotoCard photo={p} onOpen={openFeatured} priority={idx < 2} />
+                    </Reveal>
+                  </div>
+                ))}
               </div>
+            )}
+
+            <div style={{ marginTop: 14, display: "flex", gap: 12, flexWrap: "wrap" }}>
+              <Link className="btn btnPrimary" to="/portfolio">
+                {t("featured.cta.all")}
+              </Link>
             </div>
-          </section>
-        )}
+          </div>
+        </section>
+      )}
 
       {visible.contact &&
         (contactLoading ? (

@@ -1,4 +1,3 @@
-import { photos as seedPhotos } from "@liam-frost/content";
 import type { AnalyticsContentType, LocalizedText } from "@liam-frost/shared";
 
 import type { MediaRepository } from "../media/types";
@@ -65,7 +64,6 @@ export class ContentCatalog {
     ]);
     for (const row of projectRows) add("project", row.slug, displayName(row.title));
     if (photoRows) for (const row of photoRows) add("photo", row.id, displayName(row.title));
-    else for (const photo of seedPhotos) add("photo", photo.id, displayName(photo.title));
     for (const row of mediaRows) add("media", row.id, displayName(row.title), row.kind);
     for (const row of personRows) add("person", row.id, displayName(row.name));
     for (const row of playlistRows) add("playlist", row.id, displayName(row.name));

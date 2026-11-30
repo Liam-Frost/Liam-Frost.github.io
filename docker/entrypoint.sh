@@ -8,7 +8,7 @@ if [ "${MIGRATE_ON_START:-true}" = "true" ]; then
   if [ -z "$DATABASE_URL" ]; then
     echo "DATABASE_URL is not set; skipping migrations" >&2
   else
-    node /app/node_modules/prisma/build/index.js migrate deploy
+    node dist/init-db.js --upgrade-existing
   fi
 fi
 

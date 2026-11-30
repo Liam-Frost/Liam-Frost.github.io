@@ -76,12 +76,11 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 在 `apps/api/.env` 配置 `DATABASE_URL`，并将后两个命令的输出分别写入 `ADMIN_PASSWORD_HASH` 和 `ADMIN_SESSION_SECRET`。可同时配置 `ADMIN_USERNAME` 与 `ADMIN_PATH`。提供方密钥为可选项；MusicBrainz 不需要 API 密钥。完整说明见[后台指南](docs/admin.md)和示例环境文件。
 
 ```sh
-npm run db:deploy
-npm run db:seed
+npm run db:init
 npm run dev
 ```
 
-`db:deploy` 应用已提交的迁移；`db:seed` 导入示例照片。复用此项目时请替换个人内容。
+对全新专用数据库运行 `db:init`，即可从空站开始。登录后台设置姓名、简介和品牌，再添加照片等内容。已有数据库用 `db:deploy` 升级。需要示例时，可单独执行下方的收藏或统计演示命令。
 
 | 服务         | 默认本地地址                       |
 | ------------ | ---------------------------------- |
@@ -103,7 +102,6 @@ docker compose run --rm --no-deps --entrypoint node app apps/api/dist/hash-passw
 
 ```sh
 docker compose up -d --wait
-docker compose exec app node apps/api/dist/seed.js
 ```
 
 默认打开 <http://localhost:8080> 和 <http://localhost:8080/admin>。启动时自动应用待执行迁移，数据库与上传内容保存在 Docker 卷中。该配置用于本地验证；正式发布还需配置 HTTPS、备份、监控和经过测试的回滚流程。
@@ -120,6 +118,7 @@ docker compose exec app node apps/api/dist/seed.js
 | `npm run lint`                                              | 代码与 React Hooks 规则检查            |
 | `npm run format:check` / `npm run format`                   | 检查 / 应用格式                        |
 | `npm run db:migrate`                                        | 创建开发迁移                           |
+| `npm run db:init`                                           | 初始化全新空站数据库                   |
 | `npm run db:deploy`                                         | 应用已提交迁移                         |
 | `npm run db:seed:collection`                                | 导入示例收藏、人物和歌单               |
 | `npm run db:seed:analytics-demo`                            | 向名称含 demo 的数据库写入统计演示数据 |
@@ -128,7 +127,7 @@ docker compose exec app node apps/api/dist/seed.js
 
 ## 目录与质量要求
 
-`apps/web` 为前台，`apps/admin` 为后台，`apps/api` 包含服务、数据库迁移和测试；`packages/shared` 提供共享类型，`packages/content` 提供照片种子内容；`docker`、`docs`、`scripts` 和 `.github` 分别存放容器配置、文档、维护脚本和 CI。
+`apps/web` 为前台，`apps/admin` 为后台，`apps/api` 包含服务、数据库迁移和测试；`packages/shared` 提供共享类型，`packages/content` 提供照片类型与多语言工具；`docker`、`docs`、`scripts` 和 `.github` 分别存放容器配置、文档、维护脚本和 CI。
 
 提交前运行 lint、format:check、typecheck、test 和 build。CI 检查格式、代码、类型、测试与构建；Docker 冒烟测试验证生产镜像、认证、上传、迁移和持久化。针对 main 的 PR 需要 Quality checks 与 smoke 通过。分支与维护规则见[仓库维护](docs/local-development.md#repository-checks)。
 

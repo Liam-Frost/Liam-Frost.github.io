@@ -211,8 +211,8 @@ app.post("/__e2e/photo-visibility", async (request) => {
   return { ok: true };
 });
 // The public site is not built here; its default logo is the one asset the admin borrows.
-app.get("/LOGO2.svg", async (_request, reply) =>
-  reply.type("image/svg+xml").send(readFileSync(join(here, "../../web/public/LOGO2.svg")))
+app.get("/favicon.svg", async (_request, reply) =>
+  reply.type("image/svg+xml").send(readFileSync(join(here, "../../web/public/favicon.svg")))
 );
 app.get("/__e2e/image/:index/:width/:height", async (request, reply) => {
   const { index, width, height } = request.params as Record<string, string>;

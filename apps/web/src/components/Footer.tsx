@@ -3,7 +3,6 @@ import { useSiteSettings } from "../data/useSiteSettings";
 import { useMemo } from "react";
 import { Link, useLocation } from "react-router";
 
-import { site } from "../data/site";
 import { pickLocalized, useI18n } from "../lib/i18n";
 import { scrollToTop } from "../lib/smoothScroll";
 
@@ -26,8 +25,8 @@ export default function Footer() {
   const owner =
     pickLocalized(copyright?.owner ?? {}, lang) ||
     pickLocalized(settings?.identity.name ?? {}, lang) ||
-    site.nameLatin;
-  const role = pickLocalized(settings?.profile?.role ?? site.role, lang).trim();
+    t("site.title");
+  const role = pickLocalized(settings?.profile?.role, lang).trim();
   const year = useMemo(() => new Date().getFullYear(), []);
 
   return (

@@ -3,6 +3,7 @@ import type { PublicCollection, PublicProjectSummary } from "@liam-frost/shared"
 import { Link } from "react-router";
 
 import { useI18n } from "../lib/i18n";
+import Reveal from "./Reveal";
 
 type Props = {
   projects: PublicProjectSummary[];
@@ -28,15 +29,17 @@ export default function HeroStats({ projects, photos, collection }: Props) {
   if (!stats.length) return null;
 
   return (
-    <ul className="heroStats">
-      {stats.map((stat) => (
-        <li key={stat.to}>
-          <Link className="heroStat" to={stat.to}>
-            <strong>{stat.n}</strong>
-            <span>{stat.label}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <Reveal after className="heroNumbers">
+      <ul className="heroStats">
+        {stats.map((stat) => (
+          <li key={stat.to}>
+            <Link className="heroStat" to={stat.to}>
+              <strong>{stat.n}</strong>
+              <span>{stat.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Reveal>
   );
 }

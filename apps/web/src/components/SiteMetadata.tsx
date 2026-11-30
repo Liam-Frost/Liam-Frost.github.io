@@ -5,13 +5,13 @@ import { useSiteSettings } from "../data/useSiteSettings";
 import { pickLocalized, useI18n } from "../lib/i18n";
 export default function SiteMetadata() {
   const settings = useSiteSettings(),
-    { lang } = useI18n(),
+    { lang, t } = useI18n(),
     location = useLocation();
   useEffect(() => {
     if (!settings || settings.unavailable || /^\/projects\/[^/]+\/?$/.test(location.pathname))
       return;
-    document.title = pickLocalized(settings.identity.title, lang) || "Hello! This is Liam!";
-  }, [settings, lang, location.pathname]);
+    document.title = pickLocalized(settings.identity.title, lang) || t("site.title");
+  }, [settings, lang, location.pathname, t]);
   useEffect(() => {
     if (!settings || settings.unavailable) return;
     let preload: HTMLLinkElement | undefined;

@@ -383,6 +383,20 @@ describe("Spotify routes", () => {
     // Only the song without a Spotify preview is looked up on iTunes.
     expect(findPreview).toHaveBeenCalledTimes(1);
 
+    const enabled = await app.inject({
+      method: "PUT",
+      url: "/api/admin/spotify",
+      headers,
+      payload: {
+        enabled: true,
+        mode: "custom",
+        embedUrl: "",
+        shuffle: false,
+        volume: 30,
+        autoCollapseSeconds: 0
+      }
+    });
+    expect(enabled.statusCode).toBe(200);
     const player = (await app.inject("/api/spotify/player")).json();
     expect(player.tracks.map((track: { title: string }) => track.title)).toEqual([
       "Song 0",
