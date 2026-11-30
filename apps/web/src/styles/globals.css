@@ -619,6 +619,16 @@ html[data-theme="light"] .bgFx::after {
   column-gap: clamp(20px, 3vw, 40px);
 }
 
+.heroGrid.heroGridNoPortrait {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  grid-template-areas:
+    "roles"
+    "head"
+    "bio"
+    "numbers";
+}
+
 .heroRolesBlock {
   grid-area: roles;
 }

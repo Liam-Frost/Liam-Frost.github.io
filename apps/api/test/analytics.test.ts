@@ -5,6 +5,7 @@ import { browserOf, deviceOf, isBot } from "../src/analytics/ingest";
 import { AnalyticsClock } from "../src/analytics/time";
 import { buildTestServer, login } from "./helpers";
 import { MemoryAnalyticsStore } from "./memory-analytics-store";
+import { MemoryPhotoRepository, remotePhoto } from "./memory-photo-repository";
 
 const CHROME =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
@@ -29,9 +30,10 @@ describe("analytics", () => {
 
   async function setup(env: Record<string, string> = {}) {
     const store = new MemoryAnalyticsStore();
+    const photos = new MemoryPhotoRepository();
     const app = await buildTestServer(
       { ANALYTICS_COUNTRY_HEADER: "cf-ipcountry", ...env },
-      { analyticsStore: store, now: () => clock }
+      { analyticsStore: store, photos, now: () => clock }
     );
     apps.push(app);
     const send = (
@@ -55,7 +57,7 @@ describe("analytics", () => {
       expect(response.statusCode).toBe(200);
       return response.json<AnalyticsOverview>();
     };
-    return { app, store, send, overview };
+    return { app, store, photos, send, overview };
   }
 
   it("reports individual missing paths without query parameters alongside route totals", async () => {
@@ -120,7 +122,8 @@ describe("analytics", () => {
   });
 
   it("stores events with a daily visitor hash and session details, never the IP", async () => {
-    const { store, send } = await setup();
+    const { store, send, photos } = await setup();
+    await photos.create(remotePhoto({ id: "sample-photo", visibility: "public" }));
     const session = id("s");
     const response = await send(
       [
@@ -131,7 +134,7 @@ describe("analytics", () => {
         event(session, {
           type: "content_view",
           contentType: "photo",
-          contentId: "glico-night-icon"
+          contentId: "sample-photo"
         })
       ],
       { "cf-ipcountry": "jp" }

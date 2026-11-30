@@ -26,7 +26,7 @@ import { stackScrollMotion } from "../lib/motion";
 // Greeting messages (Japanese uses \n for forced line break)
 const GREETINGS = {
   zh: (name: string) => (name ? `你好，我是 ${name}` : "欢迎"),
-  en: (name: string) => (name ? `Hi, I’m ${name}` : "Welcome"),
+  en: (name: string) => (name ? `Hi, I'm ${name}` : "Welcome"),
   fr: (name: string) => (name ? `Salut, je suis ${name}` : "Bienvenue"),
   ja: (name: string) => (name ? `はじめまして、\n${name}です` : "ようこそ")
 };
@@ -120,7 +120,7 @@ export default function HomePage() {
           <div className="container">
             {/* Five blocks placed by grid areas: text left and portrait right on wide screens; on
               narrow ones an offset editorial layout (see the hero styles). */}
-            <div className="heroGrid">
+            <div className={settings?.avatarUrl ? "heroGrid" : "heroGrid heroGridNoPortrait"}>
               {roles.length > 0 && (
                 <Reveal className="heroRolesBlock">
                   <p className="eyebrow heroRoles">
@@ -163,9 +163,7 @@ export default function HomePage() {
                 </Reveal>
               )}
 
-              <Reveal after className="heroNumbers">
-                <HeroStats projects={projects} photos={photos} collection={collection} />
-              </Reveal>
+              <HeroStats projects={projects} photos={photos} collection={collection} />
             </div>
           </div>
 
