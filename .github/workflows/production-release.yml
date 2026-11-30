@@ -45,7 +45,8 @@ jobs:
               return subprocess.check_output(['git', *args], text=True).strip()
           requested = os.environ.get('PREVIEW_RUN', '')
           assert not requested or re.fullmatch('[0-9]+', requested), 'Invalid preview run ID'
-          runs = [api('/actions/runs/' + requested)] if requested else api('/actions/workflows/preview-release.yml/runs?branch=dev&status=success&per_page=100')['workflow_runs']
+          # The status-filtered API can omit a completed preview. Check status below instead.
+          runs = [api('/actions/runs/' + requested)] if requested else api('/actions/workflows/preview-release.yml/runs?branch=dev&per_page=100')['workflow_runs']
           tree = git('rev-parse', os.environ['GITHUB_SHA'] + '^{tree}')
           candidate = None
           for run in runs:
