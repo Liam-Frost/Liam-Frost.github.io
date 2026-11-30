@@ -88,7 +88,7 @@ npm run dev
 | 后台         | <http://localhost:5174/admin>      |
 | API 健康检查 | <http://localhost:8787/api/health> |
 
-后台地址跟随 `ADMIN_PATH`。开发服务读取 `apps/api/.env`，Docker Compose 读取根目录 `.env`。[本地开发说明](docs/local-development.md)涵盖代理、端口冲突与替代数据库配置。
+后台地址跟随 `ADMIN_PATH`。开发服务读取 `apps/api/.env`，Docker Compose 读取根目录 `.env`。[本地开发说明](docs/local-development.md)涵盖代理和数据库配置。[部署配置](docs/deployment.md)说明如何启用自己的发布与应急站。
 
 ## Docker 完整运行
 

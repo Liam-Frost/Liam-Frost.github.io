@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   control:
-    if: github.repository == 'Liam-Frost/Liam-Frost.github.io' && github.ref == 'refs/heads/main'
+    if: github.repository == vars.SITE_DEPLOY_REPOSITORY && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: preview
@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$ACTION" in refresh|refresh-pause|refresh-resume) ;; *) exit 1 ;; esac
-          revision=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/preview-release.yml/runs?branch=dev&status=success&per_page=1" --jq '.workflow_runs[0].head_sha')
+          revision=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/preview-release.yml/runs?branch=dev&per_page=100" --jq '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")][0].head_sha')
           [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
           umask 077
           key="$RUNNER_TEMP/preview-data-key"

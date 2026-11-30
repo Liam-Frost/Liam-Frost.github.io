@@ -30,7 +30,7 @@ concurrency:
 jobs:
   build:
     if: >-
-      github.repository == 'Liam-Frost/Liam-Frost.github.io' &&
+      github.repository == vars.SITE_DEPLOY_REPOSITORY &&
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.conclusion == 'success' &&
@@ -51,15 +51,20 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/.github/scripts
           FORCE_PUBLISH: ${{ inputs.force_publish || false }}
+          SITE_PRODUCTION_ORIGIN: ${{ vars.SITE_PRODUCTION_ORIGIN }}
+          SITE_PAGES_ORIGIN: ${{ vars.SITE_PAGES_ORIGIN }}
         run: |
           python3 - <<'PY'
           """Anonymous, bounded static snapshot builder. Embedded in the Pages workflow, no VPS secrets."""
           import datetime, hashlib, io, json, os, pathlib, re, tarfile, time, urllib.parse, urllib.request
 
+          from deployment_origin import configured_origin
           from emergency_route_pages import write_route_pages
 
-          SOURCE = 'https://www.twilightfrost.com'
-          PAGES = 'https://liam-frost.github.io'
+          SOURCE = configured_origin("SITE_PRODUCTION_ORIGIN")
+          PAGES = configured_origin("SITE_PAGES_ORIGIN")
+          if urllib.parse.urlsplit(SOURCE).hostname == urllib.parse.urlsplit(PAGES).hostname:
+              raise ValueError("SITE_PAGES_ORIGIN must have a different host than SITE_PRODUCTION_ORIGIN.")
           MAX_TOTAL = 384*1024**2
           ROOT = pathlib.Path(os.environ['RUNNER_TEMP'])/'emergency-site'
           ALLOWED = {'.html','.js','.css','.svg','.png','.jpg','.jpeg','.webp','.avif','.ico','.woff','.woff2','.ttf','.txt','.json','.webmanifest','.mp3','.ogg'}

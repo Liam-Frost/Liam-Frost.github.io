@@ -14,13 +14,17 @@ permissions:
   contents: read
   actions: read
 
+env:
+  SITE_PREVIEW_ORIGIN: ${{ vars.SITE_PREVIEW_ORIGIN }}
+  SITE_PRODUCTION_ORIGIN: ${{ vars.SITE_PRODUCTION_ORIGIN }}
+
 concurrency:
   group: production-release
   cancel-in-progress: false
 
 jobs:
   validate:
-    if: github.repository == 'Liam-Frost/Liam-Frost.github.io' && github.ref == 'refs/heads/main'
+    if: github.repository == vars.SITE_DEPLOY_REPOSITORY && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     outputs:
       revision: ${{ steps.candidate.outputs.revision }}
@@ -29,6 +33,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Validate release origins
+        run: python3 .github/scripts/deployment_origin.py SITE_PREVIEW_ORIGIN SITE_PRODUCTION_ORIGIN
       - name: Select the exact preview candidate merged into main
         id: candidate
         env:
@@ -67,7 +73,7 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write('revision=' + candidate['head_sha'] + '\npreview_run=' + str(candidate['id']) + '\n')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
-              out.write('## Production approval\n\nCandidate: `' + candidate['head_sha'] + '`\n\n[Preview site](https://preview.twilightfrost.com) · [Successful preview build](' + candidate['html_url'] + ')\n\nReview the preview, then choose **Review deployments → production → Approve and deploy**. This promotes the same immutable bundle; no rebuild.\n\nIf preview advances to another version before approval, deployment will stop safely.\n')
+              out.write('## Production approval\n\nCandidate: `' + candidate['head_sha'] + '`\n\n[Preview site](' + os.environ['SITE_PREVIEW_ORIGIN'] + ') · [Successful preview build](' + candidate['html_url'] + ')\n\nReview the preview, then choose **Review deployments → production → Approve and deploy**. This promotes the same immutable bundle; no rebuild.\n\nIf preview advances to another version before approval, deployment will stop safely.\n')
           PY
 
   migration-plan:
@@ -156,7 +162,7 @@ jobs:
     timeout-minutes: 40
     environment:
       name: production
-      url: https://www.twilightfrost.com
+      url: ${{ vars.SITE_PRODUCTION_ORIGIN }}
     steps:
       - name: Download reviewed migration plan
         uses: actions/download-artifact@v8
@@ -238,8 +244,8 @@ jobs:
       - name: Verify production HTTPS
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --retry 3 https://www.twilightfrost.com/api/health | jq -e '.ok == true'
-          printf 'Production published: https://www.twilightfrost.com\n' >> "$GITHUB_STEP_SUMMARY"
+          curl --fail --silent --show-error --retry 3 "${SITE_PRODUCTION_ORIGIN%/}/api/health" | jq -e '.ok == true'
+          printf 'Production published: %s\n' "$SITE_PRODUCTION_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
       - name: Check out the reviewed release tooling
         id: secondary-tooling
         continue-on-error: true
@@ -286,7 +292,7 @@ jobs:
           RESULT: ${{ job.status }}
           REVISION: ${{ needs.validate.outputs.revision }}
         run: |
-          printf '### Production deployment\n\nRevision: `%s`\n\nResult: **%s**\n\n[Open production](https://www.twilightfrost.com)\n' "$REVISION" "$RESULT" >> "$GITHUB_STEP_SUMMARY"
+          printf '### Production deployment\n\nRevision: `%s`\n\nResult: **%s**\n\n[Open production](%s)\n' "$REVISION" "$RESULT" "$SITE_PRODUCTION_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
 
   regional-probe:
     name: Check release results
