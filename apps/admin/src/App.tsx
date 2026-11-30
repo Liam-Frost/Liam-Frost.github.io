@@ -149,6 +149,7 @@ function SessionGate() {
             element={<SiteSettingsPage key="identity" group="identity" />}
           />
           <Route path="site/branding" element={<AppearancePage key="branding" mode="branding" />} />
+          <Route path="site/profile" element={<SiteSettingsPage key="profile" group="profile" />} />
           <Route path="site/footer" element={<SiteSettingsPage key="footer" group="footer" />} />
           <Route path="experience/home" element={<AppearancePage key="home" mode="home" />} />
           <Route

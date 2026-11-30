@@ -15,6 +15,7 @@ export type SiteSettingsGroups = {
     /** The browser tab title and name of the admin. */
     adminTitle: LocalizedText;
   };
+  profile: { role?: LocalizedText; bio?: LocalizedText };
   footer: {
     copyright: Record<FooterPage, FooterCopyright>;
     links: FooterLink[];
@@ -110,6 +111,7 @@ export function isSitePalette(value: unknown): value is SitePalette {
 const DEFAULT_COPYRIGHT: FooterCopyright = { owner: {}, startYear: null, showRole: true };
 export const DEFAULT_SITE_SETTINGS: SiteSettingsGroups = {
   identity: { name: {}, title: {}, adminTitle: {} },
+  profile: {},
   footer: {
     copyright: {
       home: DEFAULT_COPYRIGHT,
