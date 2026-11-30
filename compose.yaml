@@ -7,8 +7,8 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: liam_frost_site
-      POSTGRES_USER: liam_frost
+      POSTGRES_DB: ${POSTGRES_DB:-liam_frost_site}
+      POSTGRES_USER: ${POSTGRES_USER:-liam_frost}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-liam_frost_dev}
     # Published on the loopback interface only, for `npm run dev` and database tools on this machine.
     ports:
@@ -16,23 +16,24 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U liam_frost -d liam_frost_site"]
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s
       timeout: 5s
       retries: 10
 
   app:
     build: .
-    image: liam-frost-site:local
+    image: ${SITE_IMAGE:-liam-frost-site:local}
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://liam_frost:${POSTGRES_PASSWORD:-liam_frost_dev}@postgres:5432/liam_frost_site?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-liam_frost}:${POSTGRES_PASSWORD:-liam_frost_dev}@postgres:5432/${POSTGRES_DB:-liam_frost_site}?schema=public
       # Only Caddy reaches the app (its port is not published), so the compose network is the proxy.
       TRUST_PROXY: ${COMPOSE_SUBNET:-172.28.0.0/24}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_TOTP_ISSUER: ${ADMIN_TOTP_ISSUER:-Site Admin}
       ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
       ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-}
       ADMIN_PATH: ${ADMIN_PATH:-/admin}

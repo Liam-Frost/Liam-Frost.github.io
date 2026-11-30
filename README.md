@@ -125,7 +125,7 @@ Run `db:init` with a new dedicated database. The site starts empty. Sign in to t
 | Admin       | <http://localhost:5174/admin>      |
 | API health  | <http://localhost:8787/api/health> |
 
-The admin address follows `ADMIN_PATH`. Development reads `apps/api/.env`; Docker Compose reads the root `.env`. See [local development](docs/local-development.md) for alternative database setups, proxy configuration, and port conflicts.
+The admin address follows `ADMIN_PATH`. Development reads `apps/api/.env`; Docker Compose reads the root `.env`. See [local development](docs/local-development.md) for database and proxy setup and [deployment configuration](docs/deployment.md) for opt-in hosting.
 
 ## Run the complete stack with Docker
 

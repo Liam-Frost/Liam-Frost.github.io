@@ -25,7 +25,7 @@ jobs:
   deploy:
     name: Publish preview
     needs: [quality, smoke]
-    if: github.repository == 'Liam-Frost/Liam-Frost.github.io' && github.ref == 'refs/heads/dev'
+    if: github.repository == vars.SITE_DEPLOY_REPOSITORY && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -33,9 +33,13 @@ jobs:
       actions: write
     environment:
       name: preview
-      url: https://preview.twilightfrost.com
+      url: ${{ vars.SITE_PREVIEW_ORIGIN }}
+    env:
+      SITE_PREVIEW_ORIGIN: ${{ vars.SITE_PREVIEW_ORIGIN }}
     steps:
       - uses: actions/checkout@v7
+      - name: Validate preview origin
+        run: python3 .github/scripts/deployment_origin.py SITE_PREVIEW_ORIGIN
       - name: Build release image
         env:
           REVISION: ${{ github.sha }}
@@ -89,8 +93,8 @@ jobs:
           ssh "${ssh_options[@]}" "$SSH_USER@$SSH_HOST" "deploy $REVISION"
       - name: Verify public HTTPS
         run: |
-          curl --fail --silent --show-error --retry 3 https://preview.twilightfrost.com/api/health
-          printf 'Preview published: https://preview.twilightfrost.com\n' >> "$GITHUB_STEP_SUMMARY"
+          curl --fail --silent --show-error --retry 3 "${SITE_PREVIEW_ORIGIN%/}/api/health"
+          printf 'Preview published: %s\n' "$SITE_PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
       - name: Remove superseded preview bundles when production is idle
         env:
           GH_TOKEN: ${{ github.token }}
