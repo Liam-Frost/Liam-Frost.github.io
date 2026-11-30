@@ -10,16 +10,11 @@ describe("public routes", () => {
     expect(response.json()).toMatchObject({ ok: true, database: "seed" });
   });
 
-  it("serves seed photos and a single photo", async () => {
+  it("serves an empty gallery without a database", async () => {
     const app = await buildTestServer();
-    const list = await app.inject("/api/photos");
-    expect(list.statusCode).toBe(200);
-    expect(list.json().length).toBeGreaterThan(0);
-
-    const id = list.json()[0].id as string;
-    const one = await app.inject(`/api/photos/${encodeURIComponent(id)}`);
-    expect(one.statusCode).toBe(200);
-    expect(one.json().id).toBe(id);
+    expect((await app.inject("/api/photos")).json()).toEqual([]);
+    expect((await app.inject("/api/photos/unknown")).statusCode).toBe(404);
+    await app.close();
   });
 
   it("returns structured 404s for unknown photos and routes", async () => {

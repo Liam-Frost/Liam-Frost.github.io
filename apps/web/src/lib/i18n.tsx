@@ -15,6 +15,9 @@ export function pickLocalized(value: Partial<LocalizedString> | undefined, lang:
 }
 
 const zh = {
+  "site.title": "个人网站",
+  "portfolio.unavailable": "暂时无法加载照片。",
+  "portfolio.empty": "图库暂无照片。",
   // Common
   "common.skipToContent": "跳到主要内容",
   "common.loading": "加载中…",
@@ -324,6 +327,9 @@ const zh = {
 export type Key = keyof typeof zh;
 
 const en: Record<Key, string> = {
+  "site.title": "Personal Site",
+  "portfolio.unavailable": "Photos are temporarily unavailable.",
+  "portfolio.empty": "The gallery has no photos yet.",
   "common.skipToContent": "Skip to content",
   "common.loading": "Loading…",
   "common.theme": "Theme",
@@ -622,6 +628,9 @@ const en: Record<Key, string> = {
 };
 
 const fr: Record<Key, string> = {
+  "site.title": "Site personnel",
+  "portfolio.unavailable": "Les photos sont temporairement indisponibles.",
+  "portfolio.empty": "La galerie ne contient pas encore de photos.",
   "common.skipToContent": "Aller au contenu",
   "common.loading": "Chargement…",
   "common.theme": "Thème",
@@ -921,6 +930,9 @@ const fr: Record<Key, string> = {
 };
 
 const ja: Record<Key, string> = {
+  "site.title": "個人サイト",
+  "portfolio.unavailable": "写真を読み込めません。",
+  "portfolio.empty": "ギャラリーに写真はまだありません。",
   "common.skipToContent": "本文へスキップ",
   "common.loading": "読み込み中…",
   "common.theme": "テーマ",
@@ -1217,6 +1229,9 @@ const ja: Record<Key, string> = {
 };
 
 const zhHant: Record<Key, string> = {
+  "site.title": "個人網站",
+  "portfolio.unavailable": "暫時無法載入照片。",
+  "portfolio.empty": "圖庫暫無照片。",
   // Common
   "common.skipToContent": "跳到主要內容",
   "common.loading": "載入中…",

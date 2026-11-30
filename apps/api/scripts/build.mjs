@@ -14,7 +14,7 @@ await build({
   entryPoints: {
     server: "src/server.ts",
     "hash-password": "src/auth/hash-password.ts",
-    seed: "src/db/seed.ts"
+    "init-db": "src/db/init.ts"
   },
   outdir: "dist",
   bundle: true,

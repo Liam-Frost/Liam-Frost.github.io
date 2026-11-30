@@ -148,7 +148,8 @@ describe("music player", () => {
   }
 
   it("plays public songs that are in the player and have a preview", async () => {
-    const { app, add } = await setup();
+    const { app, add, settings } = await setup();
+    await settings.set("spotify", { enabled: true });
     await add(1);
     await add(2, { inPlayer: false });
     await add(3, { visibility: "private" });
@@ -188,7 +189,8 @@ describe("music player", () => {
   });
 
   it("hides songs when music is switched off on the site, and returns none when the player is off", async () => {
-    const { app, headers, add } = await setup();
+    const { app, headers, add, settings } = await setup();
+    await settings.set("spotify", { enabled: true });
     await add(1);
     await app.inject({
       method: "PUT",
@@ -226,7 +228,7 @@ describe("music player", () => {
   it("serves an empty player without a database", async () => {
     const app = await buildTestServer();
     expect((await app.inject("/api/spotify/player")).json()).toMatchObject({
-      enabled: true,
+      enabled: false,
       tracks: []
     });
   });
@@ -246,7 +248,7 @@ describe("music player", () => {
       settings: {
         enabled: true,
         mode: "custom",
-        embedUrl: "https://open.spotify.com/playlist/37i9dQZF1DX9AUX5YVf3hc",
+        embedUrl: "",
         shuffle: false,
         volume: 40,
         autoCollapseSeconds: 5,

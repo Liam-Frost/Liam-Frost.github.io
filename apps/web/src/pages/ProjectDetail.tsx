@@ -35,7 +35,7 @@ export default function ProjectDetailPage() {
   const { slug = "" } = useParams();
   const { lang, t } = useI18n();
   const settings = useSiteSettings();
-  const owner = pickLocalized(settings?.identity.name ?? {}, lang) || "Liam Frost";
+  const owner = pickLocalized(settings?.identity.name ?? {}, lang);
   const { project, status } = useProject(slug);
   const [viewing, setViewing] = useState<ProjectImage | null>(null);
 
@@ -44,7 +44,7 @@ export default function ProjectDetailPage() {
   useEffect(() => {
     if (!title) return;
     const previous = document.title;
-    document.title = `${title} · ${owner}`;
+    document.title = owner ? `${title} · ${owner}` : title;
     return () => {
       document.title = previous;
     };

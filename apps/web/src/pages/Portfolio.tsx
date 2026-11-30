@@ -28,7 +28,7 @@ function sortByDate(mode: SortMode, list: Photo[], lang: Lang) {
 
 export default function PortfolioPage() {
   const { lang, t } = useI18n();
-  const { photos } = usePhotos();
+  const { photos, status } = usePhotos();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const openId = searchParams.get("photo");
@@ -187,6 +187,8 @@ export default function PortfolioPage() {
           </div>
         </div>
 
+        {status === "offline" && <p role="status">{t("portfolio.unavailable")}</p>}
+        {status === "ready" && photos.length === 0 && <p>{t("portfolio.empty")}</p>}
         <div className="masonry" aria-label="Photo gallery">
           {filtered.map((p, idx) => (
             <div key={p.id} className="masonryItem">

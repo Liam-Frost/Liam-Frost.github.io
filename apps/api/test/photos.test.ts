@@ -77,13 +77,22 @@ describe("public photo routes with a database", () => {
     expect(response.statusCode).toBe(404);
   });
 
-  it("falls back to seed data when the database is unreachable", async () => {
+  it("distinguishes an unconfigured gallery from an unavailable database", async () => {
+    const noDatabase = await buildTestServer({}, { photos: null });
+    const empty = await noDatabase.inject("/api/photos");
+    expect(empty.json()).toEqual([]);
+    expect(empty.headers["x-snapshot-data-source"]).toBeUndefined();
+    expect((await noDatabase.inject("/api/photos/missing")).statusCode).toBe(404);
+    await noDatabase.close();
+
     const photos = new MemoryPhotoRepository();
     photos.failing = true;
     const app = await buildTestServer({}, { photos });
-    const list = (await app.inject("/api/photos")).json();
-    expect(list.length).toBeGreaterThan(0);
-    expect((await app.inject(`/api/photos/${list[0].id}`)).statusCode).toBe(200);
+    const unavailable = await app.inject("/api/photos");
+    expect(unavailable.statusCode).toBe(503);
+    expect(unavailable.headers["x-snapshot-data-source"]).toBeUndefined();
+    expect((await app.inject("/api/photos/missing")).statusCode).toBe(503);
+    await app.close();
   });
 });
 

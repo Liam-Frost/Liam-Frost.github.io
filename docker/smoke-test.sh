@@ -77,15 +77,20 @@ curl -fsSI "$BASE/" | grep -qi "^content-security-policy: .*script-src 'self' 's
 curl -fsS "$BASE/studio" | grep -q 'name="lf-admin-path" content="/studio"' || fail "admin page"
 [[ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/admin")" == "404" ]] || fail "default admin path should be 404"
 
-step "seed photos"
-compose exec -T app node apps/api/dist/seed.js >/dev/null
-PHOTOS="$(curl -fsS "$BASE/api/photos" | json 'd.length')"
-[[ "$PHOTOS" -gt 0 ]] || fail "no photos after seeding"
+step "verify a fresh installation starts empty"
+[[ "$(curl -fsS "$BASE/api/photos" | json 'd.length')" == "0" ]] || fail "unexpected starter photos"
+[[ "$(curl -fsS "$BASE/api/projects" | json 'd.length')" == "0" ]] || fail "unexpected starter projects"
+[[ "$(curl -fsS "$BASE/api/stack" | json 'd.categories.length')" == "0" ]] || fail "unexpected starter stack"
+[[ "$(curl -fsS "$BASE/api/contact" | json 'd.email === "" && d.links.length === 0')" == "true" ]] || fail "unexpected contact defaults"
+[[ "$(curl -fsS "$BASE/api/about" | json 'd.manifestos.length === 0 && d.gear.length === 0')" == "true" ]] || fail "unexpected about defaults"
+[[ "$(curl -fsS "$BASE/api/site-settings" | json '!d.avatarUrl && !d.faviconUrl && !Object.keys(d.identity.name).length && !Object.keys(d.profile).length')" == "true" ]] || fail "unexpected identity or branding defaults"
 
 step "admin login"
 curl -fsS -c "$JAR" -H 'x-admin-request: 1' -H 'content-type: application/json' \
   -d "{\"username\":\"smoke\",\"password\":\"$PASSWORD\"}" "$BASE/api/admin/login" >/dev/null || fail "login"
 [[ "$(curl -fsS -b "$JAR" "$BASE/api/admin/session" | json 'd.authenticated')" == "true" ]] || fail "session"
+
+[[ "$(curl -fsS -b "$JAR" "$BASE/api/admin/stack" | json 'd.categories.length')" == "0" ]] || fail "historical stack rows remain"
 
 step "people identities and memberships against PostgreSQL"
 SMOKE_PASSWORD="$PASSWORD" node docker/people-smoke.mjs
@@ -113,16 +118,29 @@ check_project() {
 }
 check_project
 
+step "upload and publish the first photo"
+PHOTO_ID="$(curl -fsS -b "$JAR" -H 'x-admin-request: 1' -F "file=@$WORK/cover.png;type=image/png" \
+  "$BASE/api/admin/photos" | json 'd.photo.id')"
+curl -fsS -b "$JAR" -X PATCH -H 'x-admin-request: 1' -H 'content-type: application/json' \
+  -d '{"visibility":"public"}' "$BASE/api/admin/photos/$PHOTO_ID" >/dev/null || fail "publish photo"
+[[ "$(curl -fsS "$BASE/api/photos" | json 'd.length')" == "1" ]] || fail "first photo missing"
+
+step "save a category, then rerun initialization against an existing schema"
+curl -fsS -b "$JAR" -H 'x-admin-request: 1' -H 'content-type: application/json' \
+  -d '{"name":{"en":"Smoke stack"}}' "$BASE/api/admin/stack/categories" >/dev/null || fail "create category"
+compose exec -T -w /app/apps/api app node dist/init-db.js >/dev/null || fail "existing initialization command"
+[[ "$(curl -fsS -b "$JAR" "$BASE/api/admin/stack" | json 'd.categories.length')" == "1" ]] || fail "existing category lost"
+
 step "music player endpoint"
 # Reaching Spotify is not required (the request answers within seconds either way).
-[[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$BASE/api/spotify/player")" == "200" ]] || fail "spotify player"
+[[ "$(curl -fsS --max-time 30 "$BASE/api/spotify/player" | json '!d.enabled && d.tracks.length === 0')" == "true" ]] || fail "spotify player"
 
 step "restart and check that data survived"
 compose down
 compose up -d --wait --wait-timeout 180 || fail "stack did not come back"
 wait_for_site
 check_project
-[[ "$(curl -fsS "$BASE/api/photos" | json 'd.length')" == "$PHOTOS" ]] || fail "photos lost after restart"
+[[ "$(curl -fsS "$BASE/api/photos" | json 'd.length')" == "1" ]] || fail "photos lost after restart"
 compose exec -T -w /app/apps/api app node /app/node_modules/prisma/build/index.js migrate status >/dev/null || fail "migrations not up to date"
 
 echo "Smoke test passed."

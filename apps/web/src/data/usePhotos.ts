@@ -1,26 +1,21 @@
 import { useLayoutPending } from "../app/layoutPending";
 import { startTransition, useEffect, useState } from "react";
-import { photos as seedPhotos, type Photo } from "@liam-frost/content";
+import type { Photo } from "@liam-frost/content";
 
 import { apiFetchEnabled, apiUrl } from "../lib/api";
 
-type PhotoDataStatus = "seed" | "loading" | "ready" | "offline";
+type PhotoDataStatus = "loading" | "ready" | "offline";
 
 export function usePhotos() {
-  const [photos, setPhotos] = useState<Photo[]>(seedPhotos);
-  const [status, setStatus] = useState<PhotoDataStatus>("seed");
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [status, setStatus] = useState<PhotoDataStatus>(apiFetchEnabled ? "loading" : "ready");
 
-  useLayoutPending(apiFetchEnabled && (status === "seed" || status === "loading"));
+  useLayoutPending(status === "loading");
 
   useEffect(() => {
-    if (!apiFetchEnabled) {
-      setStatus("seed");
-      return;
-    }
+    if (!apiFetchEnabled) return;
 
     const controller = new AbortController();
-
-    setStatus("loading");
 
     fetch(apiUrl("/api/photos"), { signal: controller.signal })
       .then(async (response) => {
