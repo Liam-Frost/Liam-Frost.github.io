@@ -21,6 +21,19 @@
 
     <script>
       (() => {
+        // Resolve direct photo and project links through the same router as existing hash links.
+        // Replace the address before React mounts, keeping the query and any section anchor.
+        if (
+          !location.hash.startsWith("#/") &&
+          /^\/(?:portfolio|projects(?:\/[a-z0-9_-]+)?)\/*$/i.test(location.pathname)
+        ) {
+          history.replaceState(
+            history.state,
+            "",
+            "/#" + location.pathname + location.search + location.hash
+          );
+        }
+
         // Nested missing-page URLs must still discover the root application's assets.
         if (
           location.pathname !== "/" &&
