@@ -31,7 +31,6 @@ const TOUCH_INTERVAL_MS = 5 * 60 * 1000;
 const RELOAD_INTERVAL_MS = 30 * 1000;
 const TOTP_SETUP_MS = 10 * 60 * 1000;
 const PATH_RETIRE_MS = 24 * 60 * 60 * 1000;
-const ISSUER = "Site Admin";
 /** First segments the public site uses for its own pages; the admin cannot take them over. */
 const SITE_PAGES = ["/projects", "/portfolio", "/collection", "/privacy", "/people"];
 
@@ -517,7 +516,7 @@ export class AdminAuthService {
         totpPendingSecret: this.box.seal(secret),
         totpPendingAt: new Date(this.now())
       });
-      return { secret, otpauthUri: totpUri(secret, account.username, ISSUER) };
+      return { secret, otpauthUri: totpUri(secret, account.username, this.config.totpIssuer) };
     });
   }
 

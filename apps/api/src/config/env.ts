@@ -52,6 +52,13 @@ const envSchema = z.object({
     (value) => !value || value.length >= 32,
     "must be at least 32 characters"
   ),
+  ADMIN_TOTP_ISSUER: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .refine((value) => !value.includes(":"), "TOTP issuer cannot contain a colon")
+    .default("Site Admin"),
   ADMIN_SESSION_TTL_SECONDS: optionalNumber.pipe(
     z
       .number()
@@ -103,6 +110,7 @@ export type AdminConfig = {
   sessionTtlSeconds: number;
   cookieName: string;
   cookieSecure: boolean;
+  totpIssuer: string;
   path: string;
   allowedIps: IpList;
 };
@@ -262,6 +270,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       sessionTtlSeconds: values.ADMIN_SESSION_TTL_SECONDS,
       cookieName: values.ADMIN_COOKIE_NAME ?? "lf_admin_session",
       cookieSecure: values.ADMIN_COOKIE_SECURE ?? production,
+      totpIssuer: values.ADMIN_TOTP_ISSUER,
       path: adminPath,
       allowedIps
     },

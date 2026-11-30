@@ -1,6 +1,7 @@
 # Project documentation
 
 - [Architecture](architecture.md)
+- [Deployment configuration](deployment.md)
 - [Local development, database and repository maintenance](local-development.md)
 - [Administration, site settings and content management](admin.md)
 - [Public site behavior, performance and accessibility](performance.md)

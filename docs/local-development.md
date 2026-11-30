@@ -20,7 +20,7 @@ Requirements: Node.js 26.13 or newer, and a PostgreSQL database for photos, proj
    ```
 
 2. Create `apps/api/.env` from `apps/api/.env.example` and set:
-   - `DATABASE_URL`. Without Docker, `npx prisma dev` (run in `apps/api`, keep the window open) starts a local PostgreSQL and prints a URL; replace the database name `template1` in it with `postgres`. With Docker, `docker compose up -d postgres` gives you `postgresql://liam_frost:liam_frost_dev@localhost:5432/liam_frost_site?schema=public`.
+   - `DATABASE_URL`. Without Docker, `npx prisma dev` (run in `apps/api`, keep the window open) starts a local PostgreSQL and prints a URL; replace the database name `template1` in it with `postgres`. For a new Docker database, first copy the root `.env.example` to `.env`. Then `docker compose up -d postgres` gives you `postgresql://personal_home:personal_home_dev@localhost:5432/personal_home?schema=public`. Keep the existing connection settings when working with an established database.
    - `ADMIN_PASSWORD_HASH` (`npm run auth:hash -- your-password`) and `ADMIN_SESSION_SECRET` (32+ characters).
 
 3. Initialize the schema in a new, dedicated database using its owning role:
@@ -60,7 +60,7 @@ Run `npm run db:init` for first installation and `npm run db:deploy` for existin
 
 Requirements: Docker Desktop (Windows: with the WSL 2 backend) or Docker Engine with Compose v2.
 
-1. Create `.env` next to `compose.yaml` from `.env.example`.
+1. For a new installation, create `.env` next to `compose.yaml` from `.env.example`. With an existing installation, keep its `.env` and [deployment identifiers](deployment.md#existing-local-deployments).
 
 2. Build the image and create the admin password hash:
 
