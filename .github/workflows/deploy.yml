@@ -40,17 +40,23 @@ jobs:
     outputs:
       changed: ${{ steps.snapshot.outputs.changed }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       # Provisioned outside the repository: production publish/rollback exports a validated,
       # already-public frontend archive; Nginx serves only its descriptor and content hash URL.
       # The regional Worker sends /__emergency/ directly to the primary. No SSH key is used.
       - name: Snapshot actually deployed frontend and anonymous public data
         id: snapshot
         env:
+          PYTHONPATH: ${{ github.workspace }}/.github/scripts
           FORCE_PUBLISH: ${{ inputs.force_publish || false }}
         run: |
           python3 - <<'PY'
           """Anonymous, bounded static snapshot builder. Embedded in the Pages workflow, no VPS secrets."""
           import datetime, hashlib, io, json, os, pathlib, re, tarfile, time, urllib.parse, urllib.request
+
+          from emergency_route_pages import write_route_pages
 
           SOURCE = 'https://www.twilightfrost.com'
           PAGES = 'https://liam-frost.github.io'
@@ -147,6 +153,8 @@ jobs:
               for path,value in routes.items():assert canonical(get(path,database=path in paths and path!='/api/spotify/player'))==canonical(value),'Public data changed during snapshot; retry safely'
               end=get('/__emergency/source.json');assert (end['revision'],end['sha256'])==(source['revision'],source['sha256']),'Production release changed during snapshot'
               routes=replace(routes)
+              write_route_pages(ROOT, [item['slug'] for item in routes['/api/projects']])
+              (ROOT/'.nojekyll').write_text('');(ROOT/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
               resources={p.relative_to(ROOT).as_posix():digest(p.read_bytes()) for p in ROOT.rglob('*') if p.is_file()}
               content_hash=digest(canonical({'revision':source['revision'],'routes':routes,'files':resources}))
               previous=None
@@ -160,9 +168,6 @@ jobs:
           if(navigator.sendBeacon){const realBeacon=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=(url,data)=>{const u=new URL(url,base);return own(u)&&u.pathname.startsWith('/api/')?true:realBeacon(url,data);};}
           document.addEventListener('DOMContentLoaded',()=>{const note=document.createElement('div');note.textContent='静态应急入口 · 仅供浏览 · 数据快照 '+DATA.created_at.slice(0,16).replace('T',' ')+' UTC · 版本 '+DATA.revision.slice(0,7);note.style.cssText='position:relative;z-index:2147483647;padding:7px 11px;text-align:center;background:#17223be8;color:#fff;font:12px/1.5 system-ui';document.body.prepend(note);});})();'''.replace('__DATA__',json.dumps(payload,ensure_ascii=False))
               (ROOT/'emergency-data.js').write_text(code,encoding='utf-8')
-              html=(ROOT/'index.html').read_text();assert '<head>' in html
-              (ROOT/'index.html').write_text(html.replace('<head>','<head>\n<meta name="robots" content="noindex,nofollow"><script src="./emergency-data.js"></script>',1),encoding='utf-8')
-              (ROOT/'.nojekyll').write_text('');(ROOT/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
               files={p.relative_to(ROOT).as_posix():digest(p.read_bytes()) for p in ROOT.rglob('*') if p.is_file()}
               assert len(files)<6000 and sum(p.stat().st_size for p in ROOT.rglob('*') if p.is_file())<=256*1024**2
               manifest={'version':2,'public_only':True,'created_at':now,'source_revision':source['revision'],'content_hash':content_hash,'photos':len(routes['/api/photos']),'public_uploaded_files':len(images),'display_photo_archives':len(external),'files':files}
