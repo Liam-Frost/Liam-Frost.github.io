@@ -14,9 +14,9 @@ import { spotifyLink } from "./playlist";
 const SETTINGS_KEY = "spotify";
 
 export const DEFAULT_SPOTIFY_SETTINGS: SpotifySettings = {
-  enabled: true,
+  enabled: false,
   mode: "custom",
-  embedUrl: "https://open.spotify.com/playlist/37i9dQZF1DX9AUX5YVf3hc",
+  embedUrl: "",
   shuffle: true,
   volume: 30,
   autoCollapseSeconds: 3,

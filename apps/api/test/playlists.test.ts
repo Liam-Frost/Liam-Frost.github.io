@@ -158,6 +158,7 @@ describe("playlists", () => {
       autoCollapseSeconds: 0
     };
 
+    await call("PUT", "/api/admin/spotify", settings);
     // Without a playlist: songs marked "in player".
     expect(
       (await app.inject("/api/spotify/player")).json().tracks.map((t: { id: string }) => t.id)

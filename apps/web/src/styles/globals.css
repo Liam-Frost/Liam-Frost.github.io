@@ -427,8 +427,8 @@ html[data-theme="light"] .bgFx::after {
 
   background: linear-gradient(135deg, var(--accent), var(--accent2));
 
-  -webkit-mask: url("/LOGO2.svg") center / contain no-repeat;
-  mask: url("/LOGO2.svg") center / contain no-repeat;
+  -webkit-mask: url("/favicon.svg") center / contain no-repeat;
+  mask: url("/favicon.svg") center / contain no-repeat;
 
   border-radius: 0;
 
@@ -619,6 +619,16 @@ html[data-theme="light"] .bgFx::after {
   column-gap: clamp(20px, 3vw, 40px);
 }
 
+.heroGrid.heroGridNoPortrait {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  grid-template-areas:
+    "roles"
+    "head"
+    "bio"
+    "numbers";
+}
+
 .heroRolesBlock {
   grid-area: roles;
 }
@@ -735,14 +745,6 @@ html[data-theme="light"] .bgFx::after {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.heroPortrait .avatarMark {
-  width: 100%;
-  height: 100%;
-  background-color: currentColor;
-  -webkit-mask: url("/portrait1.svg") center / contain no-repeat;
-  mask: url("/portrait1.svg") center / contain no-repeat;
 }
 
 .heroStats {

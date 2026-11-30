@@ -22,7 +22,7 @@ function readSchema(connectionString: string) {
 }
 
 export function createPrismaClient(connectionString: string) {
-  // node-pg has no connect timeout by default; keep Prisma 6's 5s so an unreachable DB falls back to seed data quickly.
+  // node-pg has no connect timeout by default; keep Prisma 6's 5s so an unreachable database fails promptly.
   const adapter = new PrismaPg(
     { connectionString, connectionTimeoutMillis: 5_000 },
     {

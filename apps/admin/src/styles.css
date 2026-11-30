@@ -134,7 +134,7 @@
     width: 28px;
     height: 28px;
     background: linear-gradient(135deg, #547792, #94b4c1);
-    mask: url("/LOGO2.svg") center / contain no-repeat;
+    mask: url("/favicon.svg") center / contain no-repeat;
   }
 
   /*

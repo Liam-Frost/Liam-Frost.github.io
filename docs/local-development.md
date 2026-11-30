@@ -11,7 +11,7 @@ There are two ways to run the site locally:
 
 ## Development (`npm run dev`)
 
-Requirements: Node.js 26.13 or newer, and a PostgreSQL database for photos, projects and music settings (the site works without one, using seed photos and no projects). CI and Docker use Node 26; `.node-version` records the minimum LTS version.
+Requirements: Node.js 26.13 or newer, and a PostgreSQL database for photos, projects and music settings (the site works without one, with no managed content). CI and Docker use Node 26; `.node-version` records the minimum LTS version.
 
 1. Install dependencies:
 
@@ -23,11 +23,10 @@ Requirements: Node.js 26.13 or newer, and a PostgreSQL database for photos, proj
    - `DATABASE_URL`. Without Docker, `npx prisma dev` (run in `apps/api`, keep the window open) starts a local PostgreSQL and prints a URL; replace the database name `template1` in it with `postgres`. With Docker, `docker compose up -d postgres` gives you `postgresql://liam_frost:liam_frost_dev@localhost:5432/liam_frost_site?schema=public`.
    - `ADMIN_PASSWORD_HASH` (`npm run auth:hash -- your-password`) and `ADMIN_SESSION_SECRET` (32+ characters).
 
-3. Create the tables (and, the first time, import the seed photos):
+3. Initialize the schema in a new, dedicated database using its owning role:
 
    ```bash
-   npm run db:deploy
-   npm run db:seed
+   npm run db:init
    ```
 
    For a sample collection that shows every feature (can be run again; sources without credentials are skipped):
@@ -55,6 +54,8 @@ Notes:
 - If TMDB, Bangumi or Spotify need a proxy on your network, set `HTTPS_PROXY` (e.g. `http://127.0.0.1:10808`) in `apps/api/.env`. Node does not use the Windows system proxy, so without this the admin's collection search reports "无法连接 TMDB / Bangumi".
 - `npm run db:backfill:romaji` adds AniList romaji titles (English and French) to anime added before this feature.
 
+Run `npm run db:init` for first installation and `npm run db:deploy` for existing databases. Running raw Prisma migrations on a new database replays historical stack examples. The initializer removes only those records in a schema it has marked as a fresh installation. If initialization is interrupted, rerun the same command before starting the app. Existing schemas are preserved.
+
 ## Full Local Run (Docker Compose)
 
 Requirements: Docker Desktop (Windows: with the WSL 2 backend) or Docker Engine with Compose v2.
@@ -76,15 +77,9 @@ Requirements: Docker Desktop (Windows: with the WSL 2 backend) or Docker Engine 
    docker compose up -d --wait
    ```
 
-   The app applies pending database migrations every time it starts.
+   The app initializes a new database as an empty site and applies pending migrations to existing databases.
 
-4. The first time, import the seed photos:
-
-   ```bash
-   docker compose exec app node apps/api/dist/seed.js
-   ```
-
-5. Open `http://localhost:8080` (site) and `http://localhost:8080/admin` (admin, or your `ADMIN_PATH`).
+4. Open `http://localhost:8080` (site) and `http://localhost:8080/admin` (admin, or your `ADMIN_PATH`).
 
 What runs:
 
@@ -109,7 +104,7 @@ Data survives `docker compose down` / `up` and restarts. Back up the `postgres_d
 
 ## Checking the Docker Setup
 
-`docker/smoke-test.sh` builds the image and runs the whole stack under a separate compose project (ports 18080/15432, its own volumes): site, admin page, seed, admin login, project creation with an uploaded cover, the music endpoint, then a restart to check that data and migrations survive. It removes its containers and volumes afterwards.
+`docker/smoke-test.sh` builds the image and runs the whole stack under a separate compose project (ports 18080/15432, its own volumes): site, admin page, empty-database initialization, admin login, photo upload and project creation with an uploaded cover, the music endpoint, then a restart to check that data and migrations survive. It removes its containers and volumes afterwards.
 
 ```bash
 bash docker/smoke-test.sh
@@ -135,10 +130,10 @@ Use the connection string in [apps/api/.env.example](../apps/api/.env.example) f
 | Command             | Use                                                           |
 | ------------------- | ------------------------------------------------------------- |
 | npm run db:generate | Regenerate the Prisma client                                  |
-| npm run db:migrate  | Develop and apply migrations locally, regenerate and seed     |
+| npm run db:migrate  | Develop and apply migrations locally, regenerate              |
 | npm run db:deploy   | Apply committed migrations                                    |
 | npm run db:push     | Prototype schema changes on a disposable development database |
-| npm run db:seed     | Seed the starter photography data                             |
+| npm run db:init     | Initialize a new empty site database                          |
 | npm run db:studio   | Inspect the database                                          |
 
 See the [schema](../apps/api/prisma/schema.prisma) and [migration files](../apps/api/prisma/migrations/) for data models and migration history. A development database created by schema push has no migration history and may need to be recreated or baselined. The container applies pending migrations unless MIGRATE_ON_START is disabled. Use the existing release process for production.
