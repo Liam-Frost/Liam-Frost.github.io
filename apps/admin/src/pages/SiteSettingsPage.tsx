@@ -37,6 +37,7 @@ import { tr } from "../lib/messages";
 
 const titles: Record<SiteSettingsGroup, string> = {
   identity: tr("基本资料"),
+  profile: tr("首页简介"),
   footer: tr("页脚与版权"),
   preferences: tr("默认显示与语言"),
   navigation: tr("导航外观"),
@@ -46,6 +47,7 @@ const titles: Record<SiteSettingsGroup, string> = {
 };
 const descriptions: Record<SiteSettingsGroup, string> = {
   identity: tr("设置公开姓名和首屏头像。"),
+  profile: tr("编辑首页的职业标签和个人简介。职业标签用竖线分隔。"),
   footer: tr("为四个页面分别设置版权声明，并管理页脚链接。"),
   preferences: tr("选择前台的配色方案，并决定访客首次访问时的显示偏好。"),
   navigation: tr("调整前台底部导航和页面按钮的玻璃效果。"),
@@ -55,6 +57,8 @@ const descriptions: Record<SiteSettingsGroup, string> = {
 };
 const fieldLabels: Record<string, string> = {
   name: tr("显示姓名"),
+  role: tr("职业标签"),
+  bio: tr("个人简介"),
   title: tr("标题"),
   adminTitle: tr("后台页面标题"),
   copyright: tr("版权声明"),
@@ -139,14 +143,15 @@ export function SiteSettingsPage({ group }: { group: SiteSettingsGroup }) {
     onChange: (value: LocalizedText) => void,
     multiline = false,
     suffix = "",
-    width?: "short" | "long"
+    width?: "short" | "long",
+    maxLength?: number
   ) => (
     <Field label={label} htmlFor={`settings-${group}-${label}-${suffix}`} width={width}>
       {multiline ? (
         <textarea
           id={`settings-${group}-${label}-${suffix}`}
           className="field min-h-56"
-          maxLength={20000}
+          maxLength={maxLength ?? 20000}
           value={data[lang] ?? ""}
           onChange={(event) => onChange({ ...data, [lang]: event.target.value })}
         />
@@ -154,7 +159,7 @@ export function SiteSettingsPage({ group }: { group: SiteSettingsGroup }) {
         <input
           id={`settings-${group}-${label}-${suffix}`}
           className="field"
-          maxLength={group === "privacy" ? 160 : 120}
+          maxLength={maxLength ?? (group === "privacy" ? 160 : 120)}
           value={data[lang] ?? ""}
           onChange={(event) => onChange({ ...data, [lang]: event.target.value })}
         />
@@ -170,6 +175,7 @@ export function SiteSettingsPage({ group }: { group: SiteSettingsGroup }) {
       />
     );
   const identity = value as SiteSettingsGroups["identity"],
+    profile = value as SiteSettingsGroups["profile"],
     footer = value as SiteSettingsGroups["footer"],
     preferences = value as SiteSettingsGroups["preferences"],
     navigation = value as SiteSettingsGroups["navigation"],
@@ -239,6 +245,47 @@ export function SiteSettingsPage({ group }: { group: SiteSettingsGroup }) {
               <AvatarUpload />
             </SettingsSection>
           </SettingsGrid>
+        ) : null}
+        {group === "profile" ? (
+          <SettingsSection title={tr("首页简介")}>
+            {languageTabs((l) => Boolean(profile.role?.[l]?.trim() || profile.bio?.[l]?.trim()))}
+            <LanguageTabPanel id={tabs} lang={lang}>
+              {localized(
+                tr("职业标签"),
+                profile.role ?? {},
+                (role) => change({ ...profile, role }),
+                false,
+                "",
+                "long",
+                240
+              )}
+              {localized(
+                tr("个人简介"),
+                profile.bio ?? {},
+                (bio) => change({ ...profile, bio }),
+                true,
+                "",
+                "long",
+                1200
+              )}
+            </LanguageTabPanel>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => change({ ...profile, role: {} })}
+              >
+                {tr("隐藏职业标签")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => change({ ...profile, bio: {} })}
+              >
+                {tr("隐藏个人简介")}
+              </button>
+            </div>
+          </SettingsSection>
         ) : null}
         {group === "footer" && copyright ? (
           <>

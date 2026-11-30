@@ -48,6 +48,7 @@ const schemas = {
     })
     .strict()
     .transform(({ avatarPhotoId: _avatarPhotoId, ...rest }) => rest),
+  profile: z.object({ role: text(240).optional(), bio: text(1200).optional() }).strict(),
   footer: z
     .object({
       copyright: z
@@ -186,6 +187,7 @@ export function registerSiteSettingsRoutes(
     reply.header("x-snapshot-data-source", repo ? "database" : "fallback");
     const [
       identityDoc,
+      profileDoc,
       footerDoc,
       preferencesDoc,
       navigationDoc,
@@ -194,6 +196,7 @@ export function registerSiteSettingsRoutes(
       assets
     ] = await Promise.all([
       read("identity"),
+      read("profile"),
       read("footer"),
       read("preferences"),
       read("navigation"),
@@ -204,6 +207,7 @@ export function registerSiteSettingsRoutes(
     const identity = identityDoc.value as typeof DEFAULT_SITE_SETTINGS.identity;
     return {
       identity,
+      profile: profileDoc.value,
       footer: footerDoc.value,
       preferences: preferencesDoc.value,
       navigation: navigationDoc.value,

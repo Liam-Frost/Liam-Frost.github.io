@@ -31,6 +31,25 @@ async function setup() {
   return { app, settings, media, photos, store, headers, read, save };
 }
 describe("grouped website settings", () => {
+  it("publishes editable profile text separately from identity and preserves explicit empty values", async () => {
+    const { app, settings, read, save } = await setup();
+    const identity = { name: { en: "Existing owner" }, title: {}, adminTitle: {} };
+    try {
+      await settings.set("site.identity", identity);
+      expect((await read("profile")).value).toEqual({});
+      expect((await app.inject({ url: "/api/admin/site-settings/profile" })).statusCode).toBe(401);
+      const profile = { role: { en: "Builder | Photographer" }, bio: { zh: "个人简介" } };
+      expect((await save("profile", profile)).statusCode).toBe(200);
+      expect((await save("profile", { role: {} })).statusCode).toBe(200);
+      expect((await save("profile", { bio: { en: "x".repeat(1201) } })).statusCode).toBe(400);
+      const published = (await app.inject({ url: "/api/site-settings" })).json();
+      expect(published.profile).toEqual({ role: {}, bio: profile.bio });
+      expect(published.identity).toEqual(identity);
+      expect(await settings.get("site.identity")).toEqual(identity);
+    } finally {
+      await app.close();
+    }
+  });
   it("keeps a copyright notice per page and applies an older single notice to all four", async () => {
     const { app, settings, read, save } = await setup();
     try {
