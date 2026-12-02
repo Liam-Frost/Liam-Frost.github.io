@@ -54,7 +54,7 @@ export default function SiteMark({
       style={
         admin
           ? {
-              background: "linear-gradient(135deg,#547792,#94b4c1)",
+              background: "linear-gradient(135deg, var(--blue), var(--mist))",
               mask: 'url("./favicon.svg?v=lf") center / contain no-repeat',
               WebkitMask: 'url("./favicon.svg?v=lf") center / contain no-repeat'
             }

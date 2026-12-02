@@ -402,7 +402,7 @@ html[data-theme="light"] .glassScope {
   border-radius: inherit;
 }
 
-.glassScope :is(.btn:not(.siteIconButton), .contactCopy) {
+.glassScope :is(.btn:not(.siteIconButton, .imageViewerControl), .contactCopy) {
   --glass-blur: 5px;
   position: relative;
   isolation: isolate;
@@ -424,7 +424,7 @@ html[data-theme="light"] .glassScope {
   -webkit-tap-highlight-color: transparent;
 }
 
-.glassScope :is(.btn:not(.siteIconButton), .contactCopy):hover {
+.glassScope :is(.btn:not(.siteIconButton, .imageViewerControl), .contactCopy):hover {
   background: transparent;
   box-shadow: none;
   color: var(--ios-label);
@@ -460,7 +460,10 @@ body[data-selected-button="text"] .btn.btnSoft:not(.siteIconButton):hover {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .glassScope :is(.btn:not(.siteIconButton), .contactCopy):hover:not(:disabled):not(:active) {
+  .glassScope
+    :is(.btn:not(.siteIconButton, .imageViewerControl), .contactCopy):hover:not(:disabled):not(
+      :active
+    ) {
     --glass-scale: 1.02;
   }
 }
