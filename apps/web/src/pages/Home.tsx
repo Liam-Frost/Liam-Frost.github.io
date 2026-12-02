@@ -188,7 +188,6 @@ export default function HomePage() {
             <div className="container">
               <Reveal intensity="subtle">
                 <h2 className="sectionTitle">{t("projects.title")}</h2>
-                <p className="sectionSubtitle">{t("projects.home.subtitle")}</p>
               </Reveal>
 
               <div className="projectGrid">
@@ -224,7 +223,6 @@ export default function HomePage() {
           <div className="container">
             <Reveal intensity="subtle">
               <h2 className="sectionTitle">{t("featured.title")}</h2>
-              <p className="sectionSubtitle">{t("featured.subtitle")}</p>
             </Reveal>
 
             {photoStatus === "loading" ? (
@@ -262,7 +260,6 @@ export default function HomePage() {
             <div className="container">
               <Reveal intensity="subtle">
                 <h2 className="sectionTitle">{t("contact.title")}</h2>
-                <p className="sectionSubtitle">{t("contact.subtitle")}</p>
               </Reveal>
 
               <Reveal after>
@@ -336,7 +333,6 @@ function HomeSkillsSection() {
       <div className="container">
         <Reveal intensity="subtle">
           <h2 className="sectionTitle">{t("skills.title")}</h2>
-          <p className="sectionSubtitle">{t("skills.subtitle")}</p>
         </Reveal>
         {scrollMotion ? (
           <TechStack data={stack} scrollMotion />

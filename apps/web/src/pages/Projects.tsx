@@ -32,7 +32,6 @@ export default function ProjectsPage() {
       <div className="container">
         <Reveal intensity="subtle">
           <h1 className="sectionTitle">{t("projects.title")}</h1>
-          <p className="sectionSubtitle">{t("projects.subtitle")}</p>
         </Reveal>
 
         {filters.length ? (
