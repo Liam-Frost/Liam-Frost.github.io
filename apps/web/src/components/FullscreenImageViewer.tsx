@@ -271,21 +271,20 @@ export default function FullscreenImageViewer({
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
           <a
-            className="btn btnGhost"
+            className="btn btnGhost imageViewerControl"
             href={src}
             target="_blank"
             rel="noreferrer"
-            style={{ ...controlStyle, color: "rgba(255,255,255,0.92)" }}
+            style={controlStyle}
           >
             {isCoarsePointer ? "原图" : "在新标签打开原图"}
           </a>
 
           <button
-            className="btn btnGhost"
+            className="btn btnGhost imageViewerControl"
             style={{
               ...controlStyle,
-              minWidth: isCoarsePointer ? 44 : undefined,
-              color: "rgba(255,255,255,0.92)"
+              minWidth: isCoarsePointer ? 44 : undefined
             }}
             type="button"
             aria-label="关闭"
@@ -480,8 +479,9 @@ export default function FullscreenImageViewer({
             bottom: "calc(12px + env(safe-area-inset-bottom))",
             padding: isCoarsePointer ? "7px 10px" : "6px 10px",
             borderRadius: 999,
-            border: "1px solid rgba(255,255,255,0.18)",
-            background: "rgba(0,0,0,0.42)",
+            border: "1px solid var(--border)",
+            background: "var(--surface-no-blur)",
+            color: "var(--text)",
             fontSize: 12,
             letterSpacing: "0.02em",
             minWidth: 58,
