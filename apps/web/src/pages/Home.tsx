@@ -10,6 +10,7 @@ import { ChevronDown } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 
 import AboutSection from "../components/AboutSection";
+import HeroAvatar from "../components/HeroAvatar";
 import HeroStats from "../components/HeroStats";
 import HomeCollection from "../components/HomeCollection";
 import PhotoCard from "../components/PhotoCard";
@@ -154,12 +155,7 @@ export default function HomePage() {
 
               {settings?.avatarUrl && (
                 <Reveal after className="heroPortrait">
-                  <img
-                    className="avatarPhoto"
-                    src={settings.avatarUrl}
-                    alt=""
-                    fetchPriority="high"
-                  />
+                  <HeroAvatar key={settings.avatarUrl} src={settings.avatarUrl} />
                 </Reveal>
               )}
 

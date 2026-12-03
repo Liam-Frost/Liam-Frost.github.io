@@ -741,6 +741,16 @@ html[data-theme="light"] .bgFx::after {
   object-fit: cover;
 }
 
+html[data-theme="dark"] .avatarPhoto[data-dark-line-art] {
+  filter: invert(1);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"] .avatarPhoto[data-dark-line-art] {
+    filter: invert(1);
+  }
+}
+
 .heroStats {
   display: grid;
   gap: 18px;
