@@ -131,7 +131,6 @@ export default function PortfolioPage() {
       <div className="container">
         <Reveal intensity="subtle">
           <h1 className="sectionTitle">{t("portfolio.title")}</h1>
-          <p className="sectionSubtitle">{t("portfolio.subtitle")}</p>
         </Reveal>
 
         <div className="toolbar" aria-label="Gallery controls">

@@ -159,7 +159,6 @@ export default function CollectionPage() {
       <div className="container">
         <Reveal intensity="subtle">
           <h1 className="sectionTitle">{t("collection.title")}</h1>
-          <p className="sectionSubtitle">{t("collection.subtitle")}</p>
         </Reveal>
 
         {loadStatus === "loading" ? (

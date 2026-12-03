@@ -62,7 +62,6 @@ const zh = {
 
   // Skills
   "skills.title": "技术栈",
-  "skills.subtitle": "结构化展示能力分组与层级。",
   "skills.filterAll": "显示全部",
   "skills.loading": "正在加载技术栈",
   "skills.error": "技术栈暂时无法加载。",
@@ -76,13 +75,11 @@ const zh = {
 
   // Featured
   "featured.title": "精选照片",
-  "featured.subtitle": "点击打开灯箱查看详情；支持键盘导航。",
   "featured.cta.all": "查看全部作品",
   "featured.cta.contact": "合作 / 约拍",
 
   // Contact
   "contact.title": "联系我",
-  "contact.subtitle": "适合工作机会、合作、约拍与交流。",
   "contact.lead": "让我们聊聊",
   "contact.message": "有合作想法？欢迎直接来信。",
   "contact.elsewhere": "也可以在以下平台找到我：",
@@ -92,7 +89,6 @@ const zh = {
 
   // Portfolio
   "portfolio.title": "摄影作品集",
-  "portfolio.subtitle": "支持分类筛选、关键词搜索与瀑布流展示。",
   "portfolio.search": "搜索：标题 / 标签 / 地点",
   "portfolio.sort.new": "最新优先",
   "portfolio.sort.old": "最早优先",
@@ -119,8 +115,6 @@ const zh = {
   // Projects
   "nav.projects": "项目",
   "projects.title": "项目",
-  "projects.subtitle": "做过的产品、工具与实验，以及它们背后的取舍。",
-  "projects.home.subtitle": "精选的几个项目，点击查看细节。",
   "projects.cta.all": "查看全部项目",
   "projects.empty": "还没有公开的项目。",
   "projects.filterAll": "全部",
@@ -156,7 +150,6 @@ const zh = {
   "projects.collaborators": "协作者",
   "nav.collection": "收藏",
   "collection.title": "收藏",
-  "collection.subtitle": "看过的电影、剧集和动漫，读过的书和漫画，以及我的评分与短评。",
   "collection.home.title": "收藏近况",
   "collection.home.subtitle": "我在看、在读、在玩和在听的。",
   "collection.cta.all": "查看全部收藏",
@@ -368,7 +361,6 @@ const en: Record<Key, string> = {
     "Engineering keeps me focused on structure, logic and reliability; photography makes me look again at light, composition and detail. I find the two never conflict: whether building a system or capturing a moment, the work is finding what truly matters in a mass of information.",
 
   "skills.title": "Tech Stack",
-  "skills.subtitle": "A structured skill stack with clear grouping and priority.",
   "skills.filterAll": "Show all",
   "skills.loading": "Loading the tech stack",
   "skills.error": "The tech stack could not be loaded right now.",
@@ -381,12 +373,10 @@ const en: Record<Key, string> = {
   "skills.officialSite": "Website",
 
   "featured.title": "Featured Photos",
-  "featured.subtitle": "Click to open the lightbox. Keyboard navigation supported.",
   "featured.cta.all": "View all",
   "featured.cta.contact": "Work together",
 
   "contact.title": "Contact",
-  "contact.subtitle": "For roles, collaborations, photo shoots, and chats.",
   "contact.lead": "Let’s talk",
   "contact.message": "Interested in working together? Drop me a line.",
   "contact.elsewhere": "You can also find me on:",
@@ -395,7 +385,6 @@ const en: Record<Key, string> = {
   "contact.copyFailed": "Copy failed. Please copy manually",
 
   "portfolio.title": "Photo Gallery",
-  "portfolio.subtitle": "Filter by category, search, and masonry layout.",
   "portfolio.search": "Search: title / tags / location",
   "portfolio.sort.new": "Newest first",
   "portfolio.sort.old": "Oldest first",
@@ -420,9 +409,6 @@ const en: Record<Key, string> = {
   // Projects
   "nav.projects": "Projects",
   "projects.title": "Projects",
-  "projects.subtitle":
-    "Products, tools and experiments I've built, and the trade-offs behind them.",
-  "projects.home.subtitle": "A few selected projects. Open one for the details.",
   "projects.cta.all": "All projects",
   "projects.empty": "No public projects yet.",
   "projects.filterAll": "All",
@@ -458,8 +444,6 @@ const en: Record<Key, string> = {
   "projects.collaborators": "Collaborators",
   "nav.collection": "Collection",
   "collection.title": "Collection",
-  "collection.subtitle":
-    "Films, series and anime I've watched, books and comics I've read, with my ratings and notes.",
   "collection.home.title": "From the collection",
   "collection.home.subtitle": "What I'm watching, reading, playing and listening to.",
   "collection.cta.all": "Whole collection",
@@ -669,7 +653,6 @@ const fr: Record<Key, string> = {
     "L’ingénierie me rend attentif à la structure, à la logique et à la fiabilité ; la photographie m’apprend à regarder de nouveau la lumière, la composition et les détails. Les deux ne s’opposent pas : qu’il s’agisse de construire un système ou de saisir un instant, il faut trouver, dans un flot d’informations, ce qui compte vraiment.",
 
   "skills.title": "Technos",
-  "skills.subtitle": "Stack structuré : groupes + priorité.",
   "skills.filterAll": "Tout afficher",
   "skills.loading": "Chargement des technos",
   "skills.error": "Les technos ne peuvent pas être chargées pour le moment.",
@@ -682,12 +665,10 @@ const fr: Record<Key, string> = {
   "skills.officialSite": "Site officiel",
 
   "featured.title": "Photos sélectionnées",
-  "featured.subtitle": "Clique pour ouvrir la lightbox. Navigation clavier supportée.",
   "featured.cta.all": "Tout voir",
   "featured.cta.contact": "Collaborer",
 
   "contact.title": "Contact",
-  "contact.subtitle": "Pour postes, collaborations, shootings et échanges.",
   "contact.lead": "Discutons",
   "contact.message": "Envie de collaborer ? Écris-moi directement.",
   "contact.elsewhere": "Vous pouvez aussi me retrouver sur :",
@@ -696,7 +677,6 @@ const fr: Record<Key, string> = {
   "contact.copyFailed": "Échec de copie. Copie manuelle nécessaire",
 
   "portfolio.title": "Galerie photo",
-  "portfolio.subtitle": "Filtrer par catégorie, rechercher, et affichage masonry.",
   "portfolio.search": "Rechercher : titre / tags / lieu",
   "portfolio.sort.new": "Plus récent",
   "portfolio.sort.old": "Plus ancien",
@@ -721,9 +701,6 @@ const fr: Record<Key, string> = {
   // Projects
   "nav.projects": "Projets",
   "projects.title": "Projets",
-  "projects.subtitle":
-    "Produits, outils et expériences que j'ai construits, et les choix derrière eux.",
-  "projects.home.subtitle": "Quelques projets choisis. Ouvre-en un pour les détails.",
   "projects.cta.all": "Tous les projets",
   "projects.empty": "Aucun projet public pour l'instant.",
   "projects.filterAll": "Tous",
@@ -759,8 +736,6 @@ const fr: Record<Key, string> = {
   "projects.collaborators": "Collaborateurs",
   "nav.collection": "Collection",
   "collection.title": "Collection",
-  "collection.subtitle":
-    "Films, séries et anime que j'ai vus, livres et mangas que j'ai lus, avec mes notes et mes avis.",
   "collection.home.title": "Côté collection",
   "collection.home.subtitle": "Ce que je regarde, lis, joue et écoute.",
   "collection.cta.all": "Toute la collection",
@@ -971,7 +946,6 @@ const ja: Record<Key, string> = {
     "エンジニアリングは構造・ロジック・信頼性に目を向けさせ、写真は光・構図・ディテールを見つめ直させてくれます。二つは矛盾しません。システムを組み立てるときも、一瞬を切り取るときも、複雑な情報の中から本当に大切なものを見つけ出すことが求められるからです。",
 
   "skills.title": "技術スタック",
-  "skills.subtitle": "構造化したスキルスタック（グループ＋優先度）。",
   "skills.filterAll": "すべて表示",
   "skills.loading": "技術スタックを読み込み中",
   "skills.error": "技術スタックを読み込めませんでした。",
@@ -984,12 +958,10 @@ const ja: Record<Key, string> = {
   "skills.officialSite": "公式サイト",
 
   "featured.title": "おすすめ写真",
-  "featured.subtitle": "クリックでライトボックス。キーボード操作対応。",
   "featured.cta.all": "すべて見る",
   "featured.cta.contact": "相談する",
 
   "contact.title": "連絡",
-  "contact.subtitle": "採用、コラボ、撮影、雑談など歓迎です。",
   "contact.lead": "話しましょう",
   "contact.message": "一緒に仕事しませんか？気軽に連絡ください。",
   "contact.elsewhere": "他の場所でも見つけられます：",
@@ -998,7 +970,6 @@ const ja: Record<Key, string> = {
   "contact.copyFailed": "コピーに失敗しました。手動でコピーしてください",
 
   "portfolio.title": "写真ギャラリー",
-  "portfolio.subtitle": "カテゴリ絞り込み・検索・マソンリー表示に対応。",
   "portfolio.search": "検索：タイトル / タグ / 場所",
   "portfolio.sort.new": "新しい順",
   "portfolio.sort.old": "古い順",
@@ -1023,8 +994,6 @@ const ja: Record<Key, string> = {
   // Projects
   "nav.projects": "プロジェクト",
   "projects.title": "プロジェクト",
-  "projects.subtitle": "作ってきたプロダクト、ツール、実験と、その裏にある判断。",
-  "projects.home.subtitle": "選んだいくつかのプロジェクト。詳細はクリックで。",
   "projects.cta.all": "すべてのプロジェクト",
   "projects.empty": "公開中のプロジェクトはまだありません。",
   "projects.filterAll": "すべて",
@@ -1060,7 +1029,6 @@ const ja: Record<Key, string> = {
   "projects.collaborators": "メンバー",
   "nav.collection": "コレクション",
   "collection.title": "コレクション",
-  "collection.subtitle": "観た映画・ドラマ・アニメ、読んだ本や漫画と、私の評価と感想。",
   "collection.home.title": "コレクションから",
   "collection.home.subtitle": "観ている、読んでいる、遊んでいる、聴いているもの。",
   "collection.cta.all": "コレクションをすべて見る",
@@ -1276,7 +1244,6 @@ const zhHant: Record<Key, string> = {
 
   // Skills
   "skills.title": "技術棧",
-  "skills.subtitle": "結構化展示能力分組與層級。",
   "skills.filterAll": "顯示全部",
   "skills.loading": "正在載入技術棧",
   "skills.error": "技術棧暫時無法載入。",
@@ -1290,13 +1257,11 @@ const zhHant: Record<Key, string> = {
 
   // Featured
   "featured.title": "精選照片",
-  "featured.subtitle": "點擊開啟燈箱查看詳情；支援鍵盤導覽。",
   "featured.cta.all": "查看全部作品",
   "featured.cta.contact": "合作 / 約拍",
 
   // Contact
   "contact.title": "聯繫我",
-  "contact.subtitle": "適合工作機會、合作、約拍與交流。",
   "contact.lead": "讓我們聊聊",
   "contact.message": "有合作想法？歡迎直接來信。",
   "contact.elsewhere": "也可以在以下平台找到我：",
@@ -1306,7 +1271,6 @@ const zhHant: Record<Key, string> = {
 
   // Portfolio
   "portfolio.title": "攝影作品集",
-  "portfolio.subtitle": "支援分類篩選、關鍵字搜尋與瀑布流展示。",
   "portfolio.search": "搜尋：標題 / 標籤 / 地點",
   "portfolio.sort.new": "最新優先",
   "portfolio.sort.old": "最早優先",
@@ -1333,8 +1297,6 @@ const zhHant: Record<Key, string> = {
   // Projects
   "nav.projects": "專案",
   "projects.title": "專案",
-  "projects.subtitle": "做過的產品、工具與實驗，以及它們背後的取捨。",
-  "projects.home.subtitle": "精選的幾個專案，點擊查看細節。",
   "projects.cta.all": "查看全部專案",
   "projects.empty": "還沒有公開的專案。",
   "projects.filterAll": "全部",
@@ -1370,7 +1332,6 @@ const zhHant: Record<Key, string> = {
   "projects.collaborators": "協作者",
   "nav.collection": "收藏",
   "collection.title": "收藏",
-  "collection.subtitle": "看過的電影、影集和動畫，讀過的書和漫畫，以及我的評分與短評。",
   "collection.home.title": "收藏近況",
   "collection.home.subtitle": "我在看、在讀、在玩和在聽的。",
   "collection.cta.all": "查看全部收藏",
