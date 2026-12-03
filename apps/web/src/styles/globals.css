@@ -51,6 +51,11 @@
   --select-chevron: var(--chevron-dark);
   --surface-no-blur: color-mix(in srgb, var(--bg) 88%, var(--mist));
   --focus-ring: var(--mist);
+  --light-card-tint: color-mix(in srgb, var(--sand) 22%, white);
+  --active-control: var(--mist);
+  --on-active-control: var(--navy);
+  --rating-ink: color-mix(in srgb, #e2b04a 80%, var(--sand));
+  --media-scrim: color-mix(in srgb, var(--navy) 28%, black);
   --skeleton-shimmer: rgba(var(--sand-rgb), 0.24);
 
   --accent: var(--blue);
@@ -126,8 +131,8 @@ html[data-theme="light"] {
   --emphasis: var(--blue);
   --bg2: rgb(var(--paper2-rgb));
 
-  --card: rgba(255, 255, 255, 0.74);
-  --card2: rgba(255, 255, 255, 0.86);
+  --card: color-mix(in srgb, var(--light-card-tint) 74%, transparent);
+  --card2: color-mix(in srgb, var(--light-card-tint) 86%, transparent);
   --text: rgba(var(--navy-rgb), 0.95);
   --muted: rgba(var(--navy-rgb), 0.78);
   --faint: rgba(var(--navy-rgb), 0.76);
@@ -137,6 +142,9 @@ html[data-theme="light"] {
   --surface-no-blur: color-mix(in srgb, var(--sand) 30%, white);
   --focus-ring: color-mix(in srgb, var(--blue) 75%, var(--navy));
   --skeleton-shimmer: rgba(var(--blue-rgb), 0.16);
+  --active-control: var(--navy);
+  --on-active-control: var(--sand);
+  --rating-ink: color-mix(in srgb, #825307 78%, var(--navy));
 
   --fx-a: rgba(var(--mist-rgb), 0.26);
   --fx-b: rgba(var(--blue-rgb), 0.18);
@@ -154,8 +162,8 @@ html[data-theme="light"] {
     --emphasis: var(--blue);
     --bg2: rgb(var(--paper2-rgb));
 
-    --card: rgba(255, 255, 255, 0.74);
-    --card2: rgba(255, 255, 255, 0.86);
+    --card: color-mix(in srgb, var(--light-card-tint) 74%, transparent);
+    --card2: color-mix(in srgb, var(--light-card-tint) 86%, transparent);
     --text: rgba(var(--navy-rgb), 0.95);
     --muted: rgba(var(--navy-rgb), 0.78);
     --faint: rgba(var(--navy-rgb), 0.76);
@@ -165,6 +173,9 @@ html[data-theme="light"] {
     --surface-no-blur: color-mix(in srgb, var(--sand) 30%, white);
     --focus-ring: color-mix(in srgb, var(--blue) 75%, var(--navy));
     --skeleton-shimmer: rgba(var(--blue-rgb), 0.16);
+    --active-control: var(--navy);
+    --on-active-control: var(--sand);
+    --rating-ink: color-mix(in srgb, #825307 78%, var(--navy));
 
     --fx-a: rgba(var(--mist-rgb), 0.26);
     --fx-b: rgba(var(--blue-rgb), 0.18);
@@ -3557,12 +3568,12 @@ html[data-theme="light"] .stackDetail {
 }
 
 .mediaBadge-watching {
-  background: rgba(84, 160, 120, 0.22);
-  border-color: rgba(84, 160, 120, 0.4);
+  background: rgba(var(--blue-rgb), 0.18);
+  border-color: rgba(var(--blue-rgb), 0.4);
 }
 
 .mediaPoster .mediaBadge-watching {
-  background: rgba(46, 120, 84, 0.85);
+  background: color-mix(in srgb, var(--navy) 76%, var(--blue));
 }
 
 .mediaBadge-dropped {
@@ -3603,7 +3614,7 @@ html[data-theme="light"] .stackDetail {
 }
 
 .starOn {
-  color: #d9a441;
+  color: var(--rating-ink);
 }
 
 .starOff {
@@ -3769,8 +3780,8 @@ html[data-theme="light"] .stackDetail {
 
 .playButton:hover,
 .playButton.isPlaying {
-  background: #1db954;
-  color: #0b1410;
+  background: var(--active-control);
+  color: var(--on-active-control);
 }
 
 .playButton:hover {
@@ -3979,7 +3990,7 @@ html[data-theme="light"] .stackDetail {
 }
 
 .reviewStars {
-  color: #e2b04a;
+  color: var(--rating-ink);
   letter-spacing: 1px;
 }
 
@@ -3994,7 +4005,7 @@ html[data-theme="light"] .stackDetail {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #e2b04a;
+  background: var(--rating-ink);
 }
 
 .reviewRatingCount {

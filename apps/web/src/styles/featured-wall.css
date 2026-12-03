@@ -55,7 +55,10 @@
 .featuredWallShade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgb(6 15 23 / 12%), rgb(6 15 23 / 12%) 35%, rgb(6 15 23 / 82%));
+  background: linear-gradient(
+    color-mix(in srgb, var(--media-scrim) 12%, transparent) 35%,
+    color-mix(in srgb, var(--media-scrim) 82%, transparent)
+  );
   opacity: 0;
   transition: opacity 200ms ease;
 }

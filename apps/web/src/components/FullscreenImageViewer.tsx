@@ -239,7 +239,7 @@ export default function FullscreenImageViewer({
         position: "fixed",
         inset: 0,
         zIndex: 10000,
-        background: "rgba(0,0,0,0.86)",
+        background: "color-mix(in srgb, var(--media-scrim) 86%, transparent)",
         display: "grid",
         gridTemplateRows: "auto 1fr",
         color: "rgba(255,255,255,0.92)"
