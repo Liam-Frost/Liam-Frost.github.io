@@ -33,10 +33,20 @@ function isDarkLineArt(image: HTMLImageElement): boolean {
 
 export default function HeroAvatar({ src }: { src: string }) {
   const [darkLineArt, setDarkLineArt] = useState(false);
+
+  if (darkLineArt) {
+    return (
+      <span
+        className="avatarPhoto avatarInk"
+        aria-hidden="true"
+        style={{ maskImage: `url(${JSON.stringify(src)})` }}
+      />
+    );
+  }
+
   return (
     <img
       className="avatarPhoto"
-      data-dark-line-art={darkLineArt ? "" : undefined}
       src={src}
       alt=""
       fetchPriority="high"
