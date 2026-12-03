@@ -752,14 +752,11 @@ html[data-theme="light"] .bgFx::after {
   object-fit: cover;
 }
 
-html[data-theme="dark"] .avatarPhoto[data-dark-line-art] {
-  filter: invert(1);
-}
-
-@media (prefers-color-scheme: dark) {
-  html[data-theme="system"] .avatarPhoto[data-dark-line-art] {
-    filter: invert(1);
-  }
+.heroPortrait .avatarInk {
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: cover;
 }
 
 .heroStats {
