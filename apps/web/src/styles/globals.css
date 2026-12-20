@@ -305,15 +305,13 @@ html[data-perf-filters="off"] .photoCard,
 html[data-perf-filters="off"] .photoOverlay,
 html[data-perf-filters="off"] .backdrop,
 html[data-perf-filters="off"] .input,
-html[data-perf-filters="off"] .select,
-html[data-perf-filters="off"] .metaItem {
+html[data-perf-filters="off"] .select {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
 html[data-perf-filters="off"] .photoCard,
 html[data-perf-filters="off"] .photoOverlay,
-html[data-perf-filters="off"] .metaItem,
 html[data-perf-filters="off"] .input {
   background: rgba(var(--sand-rgb), 0.12);
 }
@@ -324,7 +322,6 @@ html[data-perf-filters="off"] .select {
 
 html[data-theme="light"][data-perf-filters="off"] .photoCard,
 html[data-theme="light"][data-perf-filters="off"] .photoOverlay,
-html[data-theme="light"][data-perf-filters="off"] .metaItem,
 html[data-theme="light"][data-perf-filters="off"] .input {
   background: rgba(255, 255, 255, 0.82);
 }
@@ -2204,7 +2201,7 @@ html[data-theme="light"] .stackDetail {
   background: rgba(var(--mist-rgb), 0.16);
 }
 
-/* Modal */
+/* Backdrop of the detail drawer */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -2217,22 +2214,9 @@ html[data-theme="light"] .stackDetail {
   -webkit-backdrop-filter: blur(6px);
 }
 
-.modal {
-  width: var(--modal-w);
-  height: var(--modal-h);
-  display: grid;
-  grid-template-columns: var(--media-w) var(--side-w);
-  gap: 0;
-  overflow: hidden;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .backdrop {
     animation: backdropIn 160ms var(--ease) both;
-  }
-
-  .modal {
-    animation: modalIn 200ms var(--ease) both;
   }
 
   @keyframes backdropIn {
@@ -2243,98 +2227,6 @@ html[data-theme="light"] .stackDetail {
       opacity: 1;
     }
   }
-
-  @keyframes modalIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-}
-
-.modalMedia {
-  width: var(--media-w);
-  height: var(--media-h);
-  background: rgba(var(--navy-rgb), 0.18);
-  overflow: hidden;
-  min-width: 0;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-}
-
-.modalImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  display: block;
-}
-
-.modalMedia.isCrop .modalImg {
-  object-fit: cover;
-}
-
-.modalSide {
-  width: var(--side-w);
-  height: var(--side-h);
-  padding: 16px;
-  min-height: 0;
-  min-width: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: grid;
-  gap: 12px;
-  align-content: start;
-}
-
-.modalTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.modalTitle {
-  margin: 0;
-  font-size: 16px;
-}
-
-.metaList {
-  display: grid;
-  gap: 10px;
-}
-
-.metaItem {
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-}
-
-.metaKey {
-  color: var(--faint);
-  font-size: 12px;
-}
-
-.metaVal {
-  color: var(--text);
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.modalNav {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 
 /* Spotify dock */
@@ -2785,17 +2677,6 @@ html[data-theme="light"] .stackDetail {
 }
 
 /* Responsive */
-@media (max-width: 980px) {
-  .modal {
-    grid-template-columns: 1fr;
-    grid-template-rows: var(--media-h) var(--side-h);
-  }
-
-  .modalSide {
-    width: 100%;
-  }
-}
-
 @media (max-width: 760px) {
   .input {
     min-width: 0;

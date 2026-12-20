@@ -1,13 +1,16 @@
 /* The site's navigation: the bare top row, the floating tab bar and the glass buttons. */
 
-/* Tokens CupertinoCN reads, mapped to the site's palette. Dark first, like globals.css. */
-.glassScope {
+/* Tokens CupertinoCN reads, mapped to the site's palette. Dark first, like globals.css.
+   .glassDark keeps the dark set in a light theme, for glass that always lies over dark content (the
+   photo viewer); so the label and surface are spelled out instead of following --text and --bg2. */
+.glassScope,
+.glassDark {
   --ios-font: var(--font-sans);
   --ios-blue: color-mix(in srgb, var(--mist) 62%, white);
-  --ios-label: var(--text);
+  --ios-label: rgba(var(--sand-rgb), 0.96);
   /* Opaque: a translucent stroke darkens wherever an icon's paths overlap. */
   --ios-secondary: color-mix(in srgb, var(--sand) 82%, var(--navy));
-  --ios-surface: var(--bg2);
+  --ios-surface: rgb(var(--ink2-rgb));
   --glass-opaque-wash: rgba(var(--ink2-rgb), 74%);
   --glass-regular-wash: rgba(var(--navy-rgb), 34%);
   --glass-clear-wash: rgba(var(--sand-rgb), 4%);
@@ -376,21 +379,22 @@ html[data-theme="light"] .glassScope {
   transition: box-shadow 240ms ease;
 }
 
-/* A tab change: the lens slides as bare glass, the colour moves on the real icons. */
-.siteTabDock [data-glass-copy] .cupertino-tab-trigger {
+/* A tab change: the lens slides as bare glass, the colour moves on the real icons. Shared with the
+   other bars built on TabBarList (.glassBar: the photo viewer's). */
+:is(.siteTabDock, .glassBar) [data-glass-copy] .cupertino-tab-trigger {
   transition: opacity 140ms ease;
 }
 
 /* Same size as the selected real icon, so the hand-over between the two is invisible. */
-.siteTabDock [data-glass-copy] .cupertino-tab-trigger svg {
+:is(.siteTabDock, .glassBar) [data-glass-copy] .cupertino-tab-trigger svg {
   scale: 1.06;
 }
 
-.siteTabDock [data-lens-moving] [data-glass-copy] .cupertino-tab-trigger {
+:is(.siteTabDock, .glassBar) [data-lens-moving] [data-glass-copy] .cupertino-tab-trigger {
   opacity: 0;
 }
 
-.siteTabDock
+:is(.siteTabDock, .glassBar)
   .cupertino-tab-list[data-lens-moving]:not([data-glass-copy])
   > .cupertino-tab-trigger[data-active] {
   color: var(--ios-blue);

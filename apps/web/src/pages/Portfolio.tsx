@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import PhotoCard from "../components/PhotoCard";
-import PhotoModal from "../components/PhotoModal";
+import PhotoViewer from "../components/photo-viewer/PhotoViewer";
 import Reveal from "../components/Reveal";
 import { getPhotoField, getPhotoTags, type Photo } from "@liam-frost/content";
 import { usePhotos } from "../data/usePhotos";
@@ -24,6 +24,13 @@ function sortByDate(mode: SortMode, list: Photo[], lang: Lang) {
     if (da === db) return getPhotoField(a.title, lang).localeCompare(getPhotoField(b.title, lang));
     return (da - db) * factor;
   });
+}
+
+/** The thumbnail of a photo in the gallery, for the viewer to open from and close into. */
+function thumbnailOf(id: string) {
+  return document.querySelector<HTMLElement>(
+    `.photoCard[data-photo-id="${CSS.escape(id)}"] .photoImg`
+  );
 }
 
 export default function PortfolioPage() {
@@ -89,34 +96,23 @@ export default function PortfolioPage() {
     return inFiltered ? filtered : sortedAll;
   }, [filtered, openPhoto, sortedAll]);
 
-  const currentIndex = useMemo(() => {
-    if (!openPhoto) return -1;
-    return navList.findIndex((p) => p.id === openPhoto.id);
-  }, [navList, openPhoto]);
-
   const open = (id: string) => {
     const next = new URLSearchParams(searchParams);
     next.set("photo", id);
     setSearchParams(next, { replace: false });
   };
 
+  // Moving through photos inside the viewer replaces the entry, so Back leaves the viewer.
+  const show = (id: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("photo", id);
+    setSearchParams(next, { replace: true });
+  };
+
   const close = () => {
     const next = new URLSearchParams(searchParams);
     next.delete("photo");
     setSearchParams(next, { replace: true });
-  };
-
-  const hasPrev = currentIndex > 0;
-  const hasNext = currentIndex >= 0 && currentIndex < navList.length - 1;
-
-  const goPrev = () => {
-    if (!hasPrev) return;
-    open(navList[currentIndex - 1].id);
-  };
-
-  const goNext = () => {
-    if (!hasNext) return;
-    open(navList[currentIndex + 1].id);
   };
 
   const reset = () => {
@@ -200,13 +196,12 @@ export default function PortfolioPage() {
         </div>
 
         {openPhoto ? (
-          <PhotoModal
-            photo={openPhoto}
+          <PhotoViewer
+            photos={navList}
+            photoId={openPhoto.id}
+            onNavigate={show}
             onClose={close}
-            onPrev={hasPrev ? goPrev : undefined}
-            onNext={hasNext ? goNext : undefined}
-            hasPrev={hasPrev}
-            hasNext={hasNext}
+            getOrigin={thumbnailOf}
           />
         ) : null}
       </div>

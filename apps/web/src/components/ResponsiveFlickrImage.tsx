@@ -336,7 +336,7 @@ export default function ResponsiveFlickrImage({
           position: "relative",
           width: "100%",
           height: "100%",
-          // Ensure the wrapper fills `.modalMedia` (which is a grid container using place-items:center).
+          // Ensure the wrapper fills a grid container that uses place-items:center.
           // Without this, some aspect ratios can end up centered with extra gaps.
           alignSelf: "stretch",
           justifySelf: "stretch",
