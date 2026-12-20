@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../lib/api";
 import { PageHeader } from "../components/layout/AdminLayout";
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import { intlLocale, tr } from "../lib/messages";
 import { Select } from "../components/ui/Select";
 type Entry = {

@@ -1,5 +1,5 @@
 import { useGenreLabel } from "../lib/useGenreLabel";
-import LoadingSkeleton from "./LoadingSkeleton";
+import { DrawerDetailSkeleton } from "./skeleton/Skeleton";
 import { useCollectionItem } from "../data/useCollection";
 import { pickLocalized, useI18n } from "../lib/i18n";
 import { CollectionLinks, type CollectionLinkTo } from "./CollectionLinks";
@@ -53,7 +53,7 @@ export default function MediaDetail({
   return (
     <DetailDrawer id={id} labelledBy="media-detail-title" onClose={onClose}>
       {status === "loading" || status === "idle" ? (
-        <LoadingSkeleton label={t("collection.loading")} variant="detail" count={1} />
+        <DrawerDetailSkeleton label={t("collection.loading")} />
       ) : null}
       {status === "missing" ? <p className="sectionSubtitle">{t("collection.notFound")}</p> : null}
 

@@ -1,4 +1,4 @@
-import LoadingSkeleton from "../components/LoadingSkeleton";
+import { ProjectGridSkeleton } from "../components/skeleton/Skeleton";
 import { useMemo, useState } from "react";
 
 import ProjectCard from "../components/ProjectCard";
@@ -50,7 +50,7 @@ export default function ProjectsPage() {
         ) : null}
 
         {status === "loading" ? (
-          <LoadingSkeleton label={t("projects.loading")} variant="cards" />
+          <ProjectGridSkeleton label={t("projects.loading")} count={4} filters />
         ) : visible.length === 0 ? (
           <p className="sectionSubtitle">{t("projects.empty")}</p>
         ) : (

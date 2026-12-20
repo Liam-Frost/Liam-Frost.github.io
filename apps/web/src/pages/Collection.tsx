@@ -1,5 +1,5 @@
 import { useGenreLabel } from "../lib/useGenreLabel";
-import LoadingSkeleton from "../components/LoadingSkeleton";
+import { CollectionSkeleton } from "../components/skeleton/Skeleton";
 import type { MediaKind, MediaStatus, PublicMediaSummary } from "@liam-frost/shared";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
@@ -17,20 +17,18 @@ import Reveal from "../components/Reveal";
 import GlassSelect from "../components/ui/GlassSelect";
 import { useCollection } from "../data/useCollection";
 import { cx } from "../lib/cx";
+import {
+  COLLECTION_VIEW_KEY,
+  readCollectionView,
+  type CollectionView
+} from "../lib/collectionView";
 import { useI18n, type Key } from "../lib/i18n";
 
 const STATUSES: MediaStatus[] = ["watching", "done", "want", "dropped"];
-const VIEW_KEY = "collectionView";
+const VIEW_KEY = COLLECTION_VIEW_KEY;
 
-type View = "grid" | "list";
-
-function readView(): View {
-  try {
-    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid";
-  } catch {
-    return "grid";
-  }
-}
+type View = CollectionView;
+const readView = readCollectionView;
 
 /** Genre identity across languages: the first name it has. */
 const genreId = (genre: PublicMediaSummary["genres"][number]) =>
@@ -163,7 +161,7 @@ export default function CollectionPage() {
         </Reveal>
 
         {loadStatus === "loading" ? (
-          <LoadingSkeleton label={t("collection.loading")} variant="cards" />
+          <CollectionSkeleton label={t("collection.loading")} view={view} />
         ) : !kind || !items.length ? (
           <p className="sectionSubtitle">{t("collection.empty")}</p>
         ) : (

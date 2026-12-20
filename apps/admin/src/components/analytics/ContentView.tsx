@@ -1,4 +1,4 @@
-import LoadingSkeleton from "../../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../LoadingSkeleton";
 import {
   ANALYTICS_CONTENT_TYPES,
   type AnalyticsContentItem,

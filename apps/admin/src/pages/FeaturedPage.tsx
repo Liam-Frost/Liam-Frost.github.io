@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router";
 import { useMediaList } from "../hooks/useMedia";
 import { FeaturedOrderDialog } from "../components/collection/FeaturedOrderDialog";
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import { tr } from "../lib/messages";
 export function FeaturedPage() {
   const { data, error, isPending } = useMediaList();

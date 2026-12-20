@@ -1,14 +1,53 @@
-.loadingSkeleton {
-  display: grid;
-  gap: 20px;
-  margin: 20px 0;
+/*
+ * Loading placeholders (components/skeleton/Skeleton.tsx). Only the bones are styled here: where
+ * they sit and how large they are comes from the real element they are placed in.
+ */
+.skeletonRegion {
   animation: skeletonAppear 150ms step-end;
 }
-.loadingSkeleton-cards {
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+/* A bone that fills its box: a cover, a poster. */
+.boneFill {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
 }
-.loadingSkeleton-item {
-  min-width: 0;
+/* One line of the surrounding text: the line keeps its real height, the bone is the ink in it. */
+.boneLine {
+  display: block;
+}
+.boneText {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  height: 1.4em;
+  height: 1lh;
+  vertical-align: top;
+}
+.boneInk {
+  width: 100%;
+  height: 0.72em;
+  border-radius: 0.3em;
+}
+/* A button's box (navigation.css: 44px, small 36px) and the site's tag box, empty. */
+.boneChip {
+  display: inline-block;
+  flex: none;
+  height: 44px;
+  border-radius: 999px;
+}
+.boneChip.isSmall {
+  height: 36px;
+}
+.loadingSkeleton-block.boneTag {
+  display: inline-block;
+  border-color: transparent;
+  background: var(--border, rgba(var(--mist-rgb), 0.2));
+}
+.loadingSkeleton-block.boneTag::before {
+  content: "\00a0";
+}
+.boneBlock {
+  display: block;
 }
 .loadingSkeleton-block {
   display: block;
@@ -24,43 +63,6 @@
   background: linear-gradient(100deg, transparent, var(--skeleton-shimmer), transparent);
   transform: translateX(-100%);
   animation: skeletonSweep 1.6s ease-in-out infinite;
-}
-.loadingSkeleton-media {
-  aspect-ratio: 16/10;
-  margin-bottom: 14px;
-}
-.loadingSkeleton-title {
-  height: 20px;
-  width: 60%;
-  margin: 10px 0;
-}
-.loadingSkeleton-line {
-  height: 12px;
-  margin: 10px 0;
-}
-.loadingSkeleton-short {
-  width: 75%;
-}
-.loadingSkeleton-rows .loadingSkeleton-item {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 16px;
-}
-.loadingSkeleton-rows .loadingSkeleton-media {
-  aspect-ratio: 1;
-}
-.loadingSkeleton-detail {
-  grid-template-columns: 1fr;
-}
-.loadingSkeleton-detail .loadingSkeleton-media {
-  max-height: 340px;
-}
-.loadingSkeleton-form .loadingSkeleton-media {
-  height: 34px;
-  aspect-ratio: auto;
-}
-.loadingSkeleton-form {
-  max-width: 800px;
 }
 .loadingSkeleton-label {
   position: absolute;
@@ -83,7 +85,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .loadingSkeleton,
+  .skeletonRegion,
   .loadingSkeleton-block::after {
     animation: none;
   }

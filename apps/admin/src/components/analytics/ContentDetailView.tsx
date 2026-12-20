@@ -1,4 +1,4 @@
-import LoadingSkeleton from "../../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../LoadingSkeleton";
 import type { AnalyticsContentType } from "@liam-frost/shared";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";

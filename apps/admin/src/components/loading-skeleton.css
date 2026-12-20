@@ -1,0 +1,55 @@
+/* Layouts of the admin's generic placeholder; the bones themselves are the public site's. */
+.loadingSkeleton {
+  display: grid;
+  gap: 20px;
+  margin: 20px 0;
+  animation: skeletonAppear 150ms step-end;
+}
+.loadingSkeleton-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+.loadingSkeleton-item {
+  min-width: 0;
+}
+.loadingSkeleton-media {
+  aspect-ratio: 16/10;
+  margin-bottom: 14px;
+}
+.loadingSkeleton-title {
+  height: 20px;
+  width: 60%;
+  margin: 10px 0;
+}
+.loadingSkeleton-line {
+  height: 12px;
+  margin: 10px 0;
+}
+.loadingSkeleton-short {
+  width: 75%;
+}
+.loadingSkeleton-rows .loadingSkeleton-item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+}
+.loadingSkeleton-rows .loadingSkeleton-media {
+  aspect-ratio: 1;
+}
+.loadingSkeleton-detail {
+  grid-template-columns: 1fr;
+}
+.loadingSkeleton-detail .loadingSkeleton-media {
+  max-height: 340px;
+}
+.loadingSkeleton-form .loadingSkeleton-media {
+  height: 34px;
+  aspect-ratio: auto;
+}
+.loadingSkeleton-form {
+  max-width: 800px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadingSkeleton {
+    animation: none;
+  }
+}
