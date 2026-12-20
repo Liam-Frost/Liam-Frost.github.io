@@ -1,0 +1,734 @@
+/*
+ * The photo viewer (PhotoViewer.tsx): one layer over the whole window. The glass is the site's own
+ * (vendor/cupertinocn, tokens in navigation.css); this file places it and draws everything else.
+ */
+
+/* While the viewer is open the site's tab bar is out of sight and out of the focus order: the
+   viewer's bar takes its place. */
+body[data-photo-viewer] .siteTabDock {
+  visibility: hidden;
+}
+
+/* The thumbnail the picture flew out of, and will fly back to. */
+[data-viewer-origin] {
+  visibility: hidden;
+}
+
+/* lockViewport releases the scrollbar gutter; fixed elements keep their place under the viewer. */
+.siteTabDock {
+  padding-right: var(--scroll-lock-gap, 0px);
+}
+
+.spotifyDock {
+  margin-right: var(--scroll-lock-gap, 0px);
+}
+
+.photoViewer {
+  --pv-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pv-bar-h: 68px;
+  --pv-bar-w: min(400px, 93vw);
+  --pv-bar-bottom: max(5dvh, env(safe-area-inset-bottom));
+  --pv-edge: 24px;
+  --pv-close: 48px;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  /* Not layout: the script reads the safe area from here. */
+  padding-top: env(safe-area-inset-top);
+  color: var(--ios-label);
+  font-family: var(--font-sans);
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: contain;
+}
+
+.photoViewer button {
+  font: inherit;
+}
+
+/* ---- Behind the photo ---- */
+
+.pvBackdrop {
+  position: absolute;
+  inset: 0;
+  background: #10151c;
+  transition: opacity 420ms var(--pv-ease);
+}
+
+@starting-style {
+  .pvBackdrop {
+    opacity: 0;
+  }
+}
+
+.photoViewer[data-closing] .pvBackdrop {
+  opacity: 0;
+  transition-duration: 360ms;
+}
+
+.pvAmbient,
+.pvAmbient > div,
+.pvVeil,
+.pvCanvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* Only opacity moves: animating a 65px blur would repaint the whole window every frame. */
+.pvAmbient > div {
+  inset: -12%;
+  background: center / cover no-repeat;
+  filter: blur(65px) saturate(135%);
+  opacity: 0;
+  transition: opacity 650ms ease;
+}
+
+.pvAmbient > div.isOn {
+  opacity: 1;
+}
+
+html[data-perf-filters="off"] .pvAmbient {
+  display: none;
+}
+
+.pvVeil {
+  background: radial-gradient(ellipse at 50% 30%, #090d1338, #040910af), #0a111834;
+}
+
+/* The detail view's canvas comes up over the light. */
+.pvCanvas {
+  background: #07090c;
+  opacity: 0;
+  transition: opacity 280ms ease-out;
+}
+
+.photoViewer[data-level="3"] .pvCanvas {
+  opacity: 1;
+}
+
+/* ---- The photo ---- */
+
+.pvStage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  touch-action: pan-y pinch-zoom;
+}
+
+.photoViewer[data-chrome="off"] .pvStage,
+.photoViewer[data-quiet] .pvStage,
+.photoViewer[data-quiet] .pvFrame {
+  cursor: none;
+}
+
+.photoViewer[data-level="3"] .pvStage {
+  touch-action: none;
+}
+
+.pvFrame {
+  position: absolute;
+  transform-origin: 0 0;
+  border-radius: 14px;
+  box-shadow: 0 18px 65px rgb(0 0 0 / 40%);
+  cursor: zoom-in;
+  transition:
+    box-shadow 280ms ease-out,
+    opacity 200ms ease-out;
+}
+
+.pvFrame[data-status="loading"] {
+  background: rgb(255 255 255 / 6%);
+}
+
+.pvFrame.isLeaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photoViewer[data-level="3"] .pvFrame {
+  box-shadow: none;
+  background: none;
+}
+
+.photoViewer[data-level="3"]:not([data-zoom="fit"]) .pvFrame {
+  cursor: grab;
+}
+
+.photoViewer[data-level="3"] .pvStage[data-dragging] .pvFrame {
+  cursor: grabbing;
+}
+
+.photoViewer[data-closing] .pvFrame {
+  box-shadow: none;
+}
+
+.pvPan,
+.pvImg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.pvPan {
+  will-change: transform;
+}
+
+.pvImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.pvImg.isBest {
+  animation: pvFade 180ms ease both;
+}
+
+@keyframes pvFade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Controls ---- */
+
+.pvControls {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pvControls > * {
+  pointer-events: auto;
+}
+
+.pvCloseDock {
+  position: absolute;
+  top: max(var(--pv-edge), env(safe-area-inset-top));
+  right: max(var(--pv-edge), env(safe-area-inset-right));
+  transition: opacity 330ms ease;
+}
+
+.pvRound {
+  display: grid;
+  place-items: center;
+  width: var(--pv-close);
+  height: var(--pv-close);
+  padding: 0;
+  border: 0;
+  background: none;
+  --glass-blur: 5px;
+  --glass-saturate: 1.5;
+}
+
+.pvRound svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.9;
+}
+
+/* The preview's bar: the site's tab bar capsule, with actions in it. */
+.pvBar {
+  position: absolute;
+  left: 50%;
+  bottom: var(--pv-bar-bottom);
+  width: var(--pv-bar-w);
+  translate: -50% 0;
+  transition:
+    opacity 330ms ease,
+    translate 400ms var(--pv-ease);
+}
+
+.pvBar .cupertino-tab-list {
+  min-height: var(--pv-bar-h);
+  transition: opacity 240ms ease;
+}
+
+@starting-style {
+  .pvBar .cupertino-tab-list {
+    opacity: 0;
+  }
+}
+
+.photoViewer:is([data-level="3"], [data-chrome="off"], [data-closing]) .pvCloseDock,
+.photoViewer:is([data-level="3"], [data-chrome="off"], [data-closing="fade"]) .pvBar {
+  opacity: 0;
+}
+
+.photoViewer:is([data-level="3"], [data-chrome="off"]) .pvBar {
+  translate: -50% 20px;
+}
+
+/* Closing: the capsule shrinks back into the site's tab bar while its own icons fade. */
+.photoViewer[data-closing="morph"] .pvBar .cupertino-tab-list {
+  opacity: 0;
+}
+
+/* ---- Bars built on the tab bar (GlassBar.tsx) ---- */
+
+.glassBarGlass {
+  width: 100%;
+  /* As the site's tab bar: reads over photos. */
+  --glass-blur: 5px;
+  --glass-saturate: 1.5;
+}
+
+.glassBar .cupertino {
+  letter-spacing: 0;
+}
+
+.glassBar .cupertino-tab-trigger {
+  min-width: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  outline-offset: -3px;
+  -webkit-touch-callout: none;
+}
+
+/* Over a photo the glass can be any brightness: the marks carry their own contrast. */
+.glassBar:not([data-ink="dark"]) {
+  --ios-secondary: color-mix(in srgb, var(--sand) 94%, var(--navy));
+}
+
+/* The clear variant has next to no wash, which a bright sky shows through; here it gets a tint.
+   The bars go further on their own when that is not enough (lib/useBackdropTone.ts). */
+.photoViewer,
+.photoViewer [data-ink="light"]:not([data-veil]) {
+  --glass-clear-wash: rgba(var(--navy-rgb), 30%);
+}
+
+/* A soft shadow under light marks; dark ones need none. */
+.glassBar {
+  --mark-shadow: 55%;
+}
+
+.glassBar[data-ink="dark"] {
+  --mark-shadow: 0%;
+}
+
+.glassBar .cupertino-tab-trigger {
+  text-shadow: 0 1px 3px rgb(4 9 16 / var(--mark-shadow));
+}
+
+.glassBar .cupertino-tab-trigger svg {
+  filter: drop-shadow(0 1px 2px rgb(4 9 16 / var(--mark-shadow)));
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.9;
+}
+
+.glassBar .cupertino-tab-trigger[data-disabled] {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.glassBarDivider {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 23px;
+  margin: 0 6px;
+  background: rgb(255 255 255 / 27%);
+}
+
+/* The lens fades in and out where it is; it slides only while it shows. */
+.glassBar .cupertino-tab-list > .cupertino-tab-indicator {
+  transition:
+    --lens-x 420ms var(--ios-spring),
+    --lens-w 420ms var(--ios-spring),
+    box-shadow 240ms ease,
+    opacity 200ms ease;
+}
+
+.glassBar[data-lens="off"] .cupertino-tab-list:not([data-scrubbing]) > .cupertino-tab-indicator {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+/* Nothing selected: the item the lens last sat on shows its own icon again. */
+.glassBar[data-lens="off"]
+  .cupertino-tab-list:not([data-scrubbing]):not([data-glass-copy])
+  > .cupertino-tab-trigger[data-active] {
+  color: var(--ios-secondary);
+}
+
+.glassBar[data-lens="off"] .cupertino-tab-trigger[data-active] svg {
+  scale: 1;
+}
+
+.pvCounter {
+  flex: 1.45;
+  flex-direction: row;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+.pvCounter i {
+  font-style: normal;
+  opacity: 0.64;
+}
+
+/* The detail view's zoom bar: the same bar, smaller. */
+.glassBar.isCompact .cupertino-tab-list {
+  min-height: 48px;
+}
+
+.glassBar.isCompact .cupertino-tab-trigger {
+  flex-direction: row;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.glassBar.isCompact .cupertino-tab-trigger svg {
+  width: 18px;
+  height: 18px;
+}
+
+.glassBar.isCompact .cupertino-tab-trigger:not(:has(svg)) {
+  flex: 1.35;
+}
+
+.pvLevel {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Information panel ---- */
+
+.pvPanel {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 300px;
+  opacity: 0;
+  transform: translate3d(calc(var(--pv-panel-x, 0px) + 24px), -50%, 0);
+  transition:
+    transform 400ms var(--pv-ease),
+    opacity 330ms ease;
+}
+
+.photoViewer[data-level="2"][data-chrome="on"][data-info="on"]:not([data-closing]) .pvPanel {
+  opacity: 1;
+  transform: translate3d(var(--pv-panel-x, 0px), -50%, 0);
+}
+
+.pvPanelGlass {
+  border-radius: 28px;
+  /* Darker and more diffuse than the bar: text has to read over any photo. Set through the
+     variant's own token, which glides when the panel changes ink (lib/useBackdropTone.ts). */
+  --panel-dim: 39%;
+  --glass-blur: 12px;
+  --glass-saturate: 1.65;
+}
+
+.pvPanelGlass:not([data-ink="dark"], [data-veil]),
+.pvPanelGlass > .toneProbe[data-ink="light"]:not([data-veil]) {
+  --glass-regular-wash: rgb(13 24 36 / var(--panel-dim));
+}
+
+.pvPanelGlass[data-ink="dark"]:not([data-veil]),
+.pvPanelGlass > .toneProbe[data-ink="dark"]:not([data-veil]) {
+  --glass-regular-wash: rgba(var(--sand-rgb), var(--panel-dim));
+}
+
+.pvPanelGlass[data-ink="dark"] .pvPanelBody {
+  text-shadow: none;
+}
+
+.pvPanelBody {
+  max-height: 76dvh;
+  padding: 26px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-radius: inherit;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 20%);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.pvPanelBody::-webkit-scrollbar {
+  display: none;
+}
+
+/* A sheet above the bar on narrow and upright screens (geometry.ts: panelMode). */
+.photoViewer[data-panel="sheet"] .pvPanel {
+  top: auto;
+  left: 50%;
+  bottom: calc(var(--pv-bar-bottom) + var(--pv-bar-h) + 11px);
+  width: min(92vw, 410px);
+  transform: translate3d(-50%, 16px, 0);
+}
+
+.photoViewer[data-panel="sheet"][data-level="2"][data-chrome="on"][data-info="on"]:not(
+    [data-closing]
+  )
+  .pvPanel {
+  transform: translate3d(-50%, 0, 0);
+}
+
+.photoViewer[data-panel="sheet"] .pvPanelGlass {
+  --panel-dim: 62%;
+}
+
+.photoViewer[data-panel="sheet"] .pvPanelBody {
+  max-height: 48dvh;
+  padding: 18px 22px;
+}
+
+.pvInfoTitle {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  overflow-wrap: anywhere;
+}
+
+.pvInfoPlace {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 6px 0 0;
+  font-size: 14px;
+  opacity: 0.83;
+}
+
+.pvInfoText {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  opacity: 0.86;
+}
+
+.pvInfoTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.pvInfoRule {
+  margin: 21px 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 27%, transparent);
+}
+
+.pvInfoCamera {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 550;
+}
+
+.pvInfoLens {
+  margin: 6px 0 0;
+  font-size: 14px;
+  opacity: 0.83;
+}
+
+.pvInfoExposure {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 0;
+  font-size: 15px;
+}
+
+.pvInfoCamera + .pvInfoExposure,
+.pvInfoRule + .pvInfoExposure,
+.pvInfoRule + .pvInfoLens {
+  margin-top: 0;
+}
+
+.pvInfoExposure dt {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+
+.pvInfoExposure dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.photoViewer[data-panel="sheet"] .pvInfoTitle {
+  font-size: 20px;
+}
+
+.photoViewer[data-panel="sheet"] .pvInfoRule {
+  margin: 12px 0;
+}
+
+.photoViewer[data-panel="sheet"] .pvInfoTags {
+  margin-top: 10px;
+}
+
+/* ---- Detail view controls ---- */
+
+.pvDetailControls > * {
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.photoViewer[data-level="3"]:not([data-quiet]) .pvDetailControls > * {
+  opacity: 1;
+}
+
+.pvTools {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  --glass-blur: 5px;
+  --glass-saturate: 1.5;
+}
+
+.pvTool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.pvTool svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pvTool:hover {
+    background: var(--tabbar-selected-wash);
+  }
+}
+
+@media (pointer: coarse) {
+  .pvTool {
+    min-width: 44px;
+    height: 44px;
+  }
+}
+
+.pvScale {
+  position: absolute;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: min(372px, 94vw);
+  translate: -50% 0;
+}
+
+/* ---- A picture that did not load ---- */
+
+.pvNotice {
+  position: absolute;
+  z-index: 3;
+  top: max(20px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 999px;
+  background: rgb(10 16 24 / 82%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.pvNotice button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pvLive {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Smaller screens ---- */
+
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .photoViewer {
+    --pv-bar-h: 60px;
+    --pv-bar-bottom: calc(14px + env(safe-area-inset-bottom));
+    --pv-edge: 14px;
+    --pv-close: 44px;
+  }
+}
+
+@media (max-height: 520px) {
+  .photoViewer {
+    --pv-bar-h: 52px;
+    --pv-bar-w: min(320px, 93vw);
+    --pv-bar-bottom: calc(10px + env(safe-area-inset-bottom));
+    --pv-edge: 14px;
+    --pv-close: 44px;
+  }
+
+  /* A short landscape screen keeps the side panel; it scrolls inside, clear of bar and close key. */
+  .photoViewer[data-panel="side"] .pvPanel {
+    width: min(300px, 42vw);
+  }
+
+  .photoViewer[data-panel="side"] .pvPanelBody {
+    max-height: calc(100dvh - 2 * (var(--pv-bar-h) + var(--pv-bar-bottom) + 12px));
+    padding: 18px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photoViewer,
+  .photoViewer *,
+  .photoViewer *::before,
+  .photoViewer *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
