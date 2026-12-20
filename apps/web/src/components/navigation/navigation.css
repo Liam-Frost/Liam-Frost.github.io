@@ -16,6 +16,8 @@
   --glass-regular-wash: rgba(var(--navy-rgb), 34%);
   --glass-clear-wash: rgba(var(--sand-rgb), 4%);
   --glass-rim-alpha: 0.55;
+  --tab-lens-glint: rgba(var(--sand-rgb), 10%);
+  --tab-lens-drag-glint: rgba(var(--sand-rgb), 6%);
   --glass-shade: rgb(0 0 0 / 20%);
   --glass-shadow:
     0 16px 36px -14px rgb(8 14 22 / 58%), 0 3px 10px -3px rgb(8 14 22 / 30%),
@@ -25,7 +27,7 @@
     0 0.5px 1px rgb(8 14 22 / 38%);
   --tab-copy-fill: rgba(var(--sand-rgb), 15%);
   --tabbar-selected-wash: rgba(var(--sand-rgb), 22%);
-  --tabbar-selected-text: #f6f1e7;
+  --tabbar-selected-text: var(--sand);
   --tabbar-selected-shadow: 0 2px 8px rgb(8 14 22 / 22%), 0 0.5px 1px rgb(8 14 22 / 18%);
 }
 
@@ -35,9 +37,9 @@ html[data-theme="light"] .glassScope,
   --ios-label: var(--navy);
   --ios-secondary: color-mix(in srgb, var(--navy) 76%, var(--sand));
   --ios-surface: var(--sand);
-  --glass-opaque-wash: rgb(244 238 226 / 80%);
-  --glass-regular-wash: rgb(250 246 238 / 42%);
-  --glass-clear-wash: rgb(255 255 255 / 8%);
+  --glass-opaque-wash: rgba(var(--sand-rgb), 80%);
+  --glass-regular-wash: rgba(var(--sand-rgb), 42%);
+  --glass-clear-wash: color-mix(in srgb, var(--light-card-tint) 8%, transparent);
   --glass-rim-alpha: 1;
   --glass-shade: rgba(var(--navy-rgb), 7%);
   --glass-shadow:
@@ -46,8 +48,8 @@ html[data-theme="light"] .glassScope,
   --glass-shadow-lifted:
     0 24px 48px -14px rgba(var(--navy-rgb), 36%), 0 8px 16px -4px rgba(var(--navy-rgb), 16%),
     0 0.5px 1px rgba(var(--navy-rgb), 12%);
-  --tab-copy-fill: rgb(255 255 255 / 46%);
-  --tabbar-selected-wash: rgb(255 255 255 / 74%);
+  --tab-copy-fill: color-mix(in srgb, var(--light-card-tint) 46%, transparent);
+  --tabbar-selected-wash: color-mix(in srgb, var(--light-card-tint) 74%, transparent);
   --tabbar-selected-text: var(--ios-blue);
   --tabbar-selected-shadow:
     0 2px 8px rgba(var(--navy-rgb), 10%), 0 0.5px 1px rgba(var(--navy-rgb), 8%);
@@ -59,9 +61,9 @@ html[data-theme="light"] .glassScope,
     --ios-label: var(--navy);
     --ios-secondary: color-mix(in srgb, var(--navy) 76%, var(--sand));
     --ios-surface: var(--sand);
-    --glass-opaque-wash: rgb(244 238 226 / 80%);
-    --glass-regular-wash: rgb(250 246 238 / 42%);
-    --glass-clear-wash: rgb(255 255 255 / 8%);
+    --glass-opaque-wash: rgba(var(--sand-rgb), 80%);
+    --glass-regular-wash: rgba(var(--sand-rgb), 42%);
+    --glass-clear-wash: color-mix(in srgb, var(--light-card-tint) 8%, transparent);
     --glass-rim-alpha: 1;
     --glass-shade: rgba(var(--navy-rgb), 7%);
     --glass-shadow:
@@ -70,8 +72,8 @@ html[data-theme="light"] .glassScope,
     --glass-shadow-lifted:
       0 24px 48px -14px rgba(var(--navy-rgb), 36%), 0 8px 16px -4px rgba(var(--navy-rgb), 16%),
       0 0.5px 1px rgba(var(--navy-rgb), 12%);
-    --tab-copy-fill: rgb(255 255 255 / 46%);
-    --tabbar-selected-wash: rgb(255 255 255 / 74%);
+    --tab-copy-fill: color-mix(in srgb, var(--light-card-tint) 46%, transparent);
+    --tabbar-selected-wash: color-mix(in srgb, var(--light-card-tint) 74%, transparent);
     --tabbar-selected-text: var(--ios-blue);
     --tabbar-selected-shadow:
       0 2px 8px rgba(var(--navy-rgb), 10%), 0 0.5px 1px rgba(var(--navy-rgb), 8%);
@@ -510,6 +512,14 @@ html[data-perf-filters="off"] .siteTabDock > .toneProbe {
   --lens-w: 25cqw;
 }
 
+.siteTabDock .cupertino-tab-list > .cupertino-tab-indicator {
+  --glass-wash: var(--tab-lens-glint);
+}
+
+.siteTabDock .cupertino-tab-list[data-scrubbing] > .cupertino-tab-indicator {
+  --glass-wash: var(--tab-lens-drag-glint);
+}
+
 .siteTabDock[data-resizing] .cupertino-tab-list > .cupertino-tab-indicator {
   transition: box-shadow 240ms ease;
 }
@@ -541,7 +551,7 @@ html[data-perf-filters="off"] .siteTabDock > .toneProbe {
   border-radius: inherit;
 }
 
-.glassScope :is(.btn:not(.siteIconButton), .contactCopy) {
+.glassScope :is(.btn:not(.siteIconButton, .imageViewerControl), .contactCopy) {
   --glass-blur: 5px;
   position: relative;
   isolation: isolate;
@@ -563,7 +573,7 @@ html[data-perf-filters="off"] .siteTabDock > .toneProbe {
   -webkit-tap-highlight-color: transparent;
 }
 
-.glassScope :is(.btn:not(.siteIconButton), .contactCopy):hover {
+.glassScope :is(.btn:not(.siteIconButton, .imageViewerControl), .contactCopy):hover {
   background: transparent;
   box-shadow: none;
   color: var(--ios-label);
@@ -599,7 +609,10 @@ body[data-selected-button="text"] .btn.btnSoft:not(.siteIconButton):hover {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .glassScope :is(.btn:not(.siteIconButton), .contactCopy):hover:not(:disabled):not(:active) {
+  .glassScope
+    :is(.btn:not(.siteIconButton, .imageViewerControl), .contactCopy):hover:not(:disabled):not(
+      :active
+    ) {
     --glass-scale: 1.02;
   }
 }

@@ -49,6 +49,14 @@
   /* Opaque enough to read over anything: tooltips and opened select lists. */
   --popover: rgba(var(--ink2-rgb), 0.94);
   --select-chevron: var(--chevron-dark);
+  --surface-no-blur: color-mix(in srgb, var(--bg) 88%, var(--mist));
+  --focus-ring: var(--mist);
+  --light-card-tint: color-mix(in srgb, var(--sand) 22%, white);
+  --active-control: var(--mist);
+  --on-active-control: var(--navy);
+  --rating-ink: color-mix(in srgb, #e2b04a 80%, var(--sand));
+  --media-scrim: color-mix(in srgb, var(--navy) 28%, black);
+  --skeleton-shimmer: rgba(var(--sand-rgb), 0.24);
 
   --accent: var(--blue);
   --accent2: var(--mist);
@@ -123,14 +131,20 @@ html[data-theme="light"] {
   --emphasis: var(--blue);
   --bg2: rgb(var(--paper2-rgb));
 
-  --card: rgba(255, 255, 255, 0.74);
-  --card2: rgba(255, 255, 255, 0.86);
+  --card: color-mix(in srgb, var(--light-card-tint) 74%, transparent);
+  --card2: color-mix(in srgb, var(--light-card-tint) 86%, transparent);
   --text: rgba(var(--navy-rgb), 0.95);
   --muted: rgba(var(--navy-rgb), 0.78);
   --faint: rgba(var(--navy-rgb), 0.76);
   --border: rgba(var(--navy-rgb), 0.16);
   --popover: color-mix(in srgb, var(--sand) 30%, rgba(255, 255, 255, 0.96));
   --select-chevron: var(--chevron-light);
+  --surface-no-blur: color-mix(in srgb, var(--sand) 30%, white);
+  --focus-ring: color-mix(in srgb, var(--blue) 75%, var(--navy));
+  --skeleton-shimmer: rgba(var(--blue-rgb), 0.16);
+  --active-control: var(--navy);
+  --on-active-control: var(--sand);
+  --rating-ink: color-mix(in srgb, #825307 78%, var(--navy));
 
   --fx-a: rgba(var(--mist-rgb), 0.26);
   --fx-b: rgba(var(--blue-rgb), 0.18);
@@ -148,14 +162,20 @@ html[data-theme="light"] {
     --emphasis: var(--blue);
     --bg2: rgb(var(--paper2-rgb));
 
-    --card: rgba(255, 255, 255, 0.74);
-    --card2: rgba(255, 255, 255, 0.86);
+    --card: color-mix(in srgb, var(--light-card-tint) 74%, transparent);
+    --card2: color-mix(in srgb, var(--light-card-tint) 86%, transparent);
     --text: rgba(var(--navy-rgb), 0.95);
     --muted: rgba(var(--navy-rgb), 0.78);
     --faint: rgba(var(--navy-rgb), 0.76);
     --border: rgba(var(--navy-rgb), 0.16);
     --popover: color-mix(in srgb, var(--sand) 30%, rgba(255, 255, 255, 0.96));
     --select-chevron: var(--chevron-light);
+    --surface-no-blur: color-mix(in srgb, var(--sand) 30%, white);
+    --focus-ring: color-mix(in srgb, var(--blue) 75%, var(--navy));
+    --skeleton-shimmer: rgba(var(--blue-rgb), 0.16);
+    --active-control: var(--navy);
+    --on-active-control: var(--sand);
+    --rating-ink: color-mix(in srgb, #825307 78%, var(--navy));
 
     --fx-a: rgba(var(--mist-rgb), 0.26);
     --fx-b: rgba(var(--blue-rgb), 0.18);
@@ -311,23 +331,9 @@ html[data-perf-filters="off"] .select {
 }
 
 html[data-perf-filters="off"] .photoCard,
-html[data-perf-filters="off"] .photoOverlay,
-html[data-perf-filters="off"] .input {
-  background: rgba(var(--sand-rgb), 0.12);
-}
-
+html[data-perf-filters="off"] .input,
 html[data-perf-filters="off"] .select {
-  background-color: rgba(var(--sand-rgb), 0.12);
-}
-
-html[data-theme="light"][data-perf-filters="off"] .photoCard,
-html[data-theme="light"][data-perf-filters="off"] .photoOverlay,
-html[data-theme="light"][data-perf-filters="off"] .input {
-  background: rgba(255, 255, 255, 0.82);
-}
-
-html[data-theme="light"][data-perf-filters="off"] .select {
-  background-color: rgba(255, 255, 255, 0.82);
+  background-color: var(--surface-no-blur);
 }
 
 html[data-perf-filters="off"] .bgFx::before {
@@ -742,6 +748,13 @@ html[data-theme="light"] .bgFx::after {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.heroPortrait .avatarInk {
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: cover;
 }
 
 .heroStats {
@@ -2229,6 +2242,20 @@ html[data-theme="light"] .stackDetail {
   }
 }
 
+/* Controls over photos need an opaque surface, including in the portal on document.body. */
+.btn.imageViewerControl {
+  background: var(--surface-no-blur);
+  color: var(--text);
+}
+
+.btn.imageViewerControl:hover {
+  background: var(--bg2);
+}
+
+.btn.imageViewerControl:focus-visible {
+  outline-color: var(--focus-ring);
+}
+
 /* Spotify dock */
 .spotifyDock {
   position: fixed;
@@ -2255,8 +2282,8 @@ html[data-theme="light"] .stackDetail {
   height: 100px;
   overflow: hidden;
   border-radius: 16px;
-  background: rgba(8, 14, 11, 0.78);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+  background: var(--popover);
+  box-shadow: var(--shadow);
   transform-origin: right bottom;
   transition:
     opacity 180ms var(--ease),
@@ -2277,10 +2304,10 @@ html[data-theme="light"] .stackDetail {
   height: 54px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(30, 215, 96, 0.5);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  color: #1ed760;
-  background: rgba(8, 14, 11, 0.6);
+  color: var(--text);
+  background: var(--surface-no-blur);
   box-shadow: 0 16px 44px rgba(0, 0, 0, 0.3);
   opacity: 0;
   pointer-events: none;
@@ -2305,8 +2332,8 @@ html[data-theme="light"] .stackDetail {
 .spotifyDockButton:hover,
 .spotifyDockButton:focus-visible {
   transform: translateY(-2px) scale(1.03);
-  border-color: rgba(30, 215, 96, 0.92);
-  background: rgba(8, 14, 11, 0.82);
+  border-color: var(--focus-ring);
+  background: var(--bg2);
 }
 
 .spotifyDockButton svg {
@@ -2323,10 +2350,10 @@ html[data-theme="light"] .stackDetail {
   height: 28px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.76);
-  background: rgba(8, 14, 11, 0.86);
+  color: var(--muted);
+  background: var(--surface-no-blur);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
   cursor: pointer;
   transition:
@@ -2344,8 +2371,8 @@ html[data-theme="light"] .stackDetail {
 
 .spotifyDockClose:hover,
 .spotifyDockClose:focus-visible {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.42);
+  color: var(--text);
+  border-color: var(--focus-ring);
   transform: translateY(-1px) scale(1.03);
 }
 
@@ -2369,9 +2396,9 @@ html[data-theme="light"] .stackDetail {
   align-items: stretch;
   justify-content: center;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--border);
   border-radius: inherit;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--card);
   padding: 12px;
   transition: border-color 180ms var(--ease);
 }
@@ -2399,7 +2426,11 @@ html[data-theme="light"] .stackDetail {
 .spotifyCardBackdropShade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.8));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-no-blur) 82%, transparent),
+    var(--surface-no-blur)
+  );
 }
 
 .spotifyCardCoverButton {
@@ -2487,7 +2518,7 @@ html[data-theme="light"] .stackDetail {
   border: 0;
   border-radius: 999px;
   padding: 0;
-  color: #baaeba;
+  color: var(--muted);
   background: transparent;
   cursor: pointer;
   transition:
@@ -2497,8 +2528,8 @@ html[data-theme="light"] .stackDetail {
 
 .spotifyCardSkip:hover,
 .spotifyCardSkip:focus-visible {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  background: var(--card2);
 }
 
 .spotifyCardSkip svg {
@@ -2521,7 +2552,7 @@ html[data-theme="light"] .stackDetail {
 }
 
 .spotifyCardIcon {
-  color: #baaeba;
+  color: var(--muted);
 }
 
 .spotifyCardText {
@@ -2540,13 +2571,13 @@ html[data-theme="light"] .stackDetail {
 }
 
 .spotifyCardText h2 {
-  color: #d6d1d4;
+  color: var(--text);
   font-size: 14px;
   font-weight: 650;
 }
 
 .spotifyCardText p {
-  color: #baaeba;
+  color: var(--muted);
   font-size: 14px;
   font-weight: 500;
 }
@@ -2578,14 +2609,14 @@ html[data-theme="light"] .stackDetail {
   0% {
     box-shadow:
       0 16px 44px rgba(0, 0, 0, 0.3),
-      0 0 0 0 rgba(30, 215, 96, 0.45);
+      0 0 0 0 rgba(var(--blue-rgb), 0.45);
   }
 
   70%,
   100% {
     box-shadow:
       0 16px 44px rgba(0, 0, 0, 0.3),
-      0 0 0 12px rgba(30, 215, 96, 0);
+      0 0 0 12px transparent;
   }
 }
 
@@ -3189,7 +3220,7 @@ html[data-theme="light"] .stackDetail {
   padding: 14px 16px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: rgba(0, 0, 0, 0.18);
+  background: var(--card);
   overflow-x: auto;
 }
 
@@ -3416,12 +3447,12 @@ html[data-theme="light"] .stackDetail {
 }
 
 .mediaBadge-watching {
-  background: rgba(84, 160, 120, 0.22);
-  border-color: rgba(84, 160, 120, 0.4);
+  background: rgba(var(--blue-rgb), 0.18);
+  border-color: rgba(var(--blue-rgb), 0.4);
 }
 
 .mediaPoster .mediaBadge-watching {
-  background: rgba(46, 120, 84, 0.85);
+  background: color-mix(in srgb, var(--navy) 76%, var(--blue));
 }
 
 .mediaBadge-dropped {
@@ -3462,7 +3493,7 @@ html[data-theme="light"] .stackDetail {
 }
 
 .starOn {
-  color: #d9a441;
+  color: var(--rating-ink);
 }
 
 .starOff {
@@ -3608,8 +3639,8 @@ html[data-theme="light"] .stackDetail {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: #fff;
-  background: rgba(8, 14, 11, 0.72);
+  color: var(--text);
+  background: var(--surface-no-blur);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -3628,8 +3659,8 @@ html[data-theme="light"] .stackDetail {
 
 .playButton:hover,
 .playButton.isPlaying {
-  background: #1db954;
-  color: #0b1410;
+  background: var(--active-control);
+  color: var(--on-active-control);
 }
 
 .playButton:hover {
@@ -3838,7 +3869,7 @@ html[data-theme="light"] .stackDetail {
 }
 
 .reviewStars {
-  color: #e2b04a;
+  color: var(--rating-ink);
   letter-spacing: 1px;
 }
 
@@ -3853,7 +3884,7 @@ html[data-theme="light"] .stackDetail {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #e2b04a;
+  background: var(--rating-ink);
 }
 
 .reviewRatingCount {
