@@ -459,7 +459,17 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
     const root = rootRef.current;
     if (!root) return;
     const relayout = () => place();
-    const observer = new ResizeObserver(relayout);
+    // An observer reports once as soon as it starts, with nothing changed; laying out then would
+    // cut the opening animation short.
+    const measure = () =>
+      `${root.clientWidth}x${root.clientHeight}:${panelRef.current?.offsetWidth ?? 0}x${panelRef.current?.offsetHeight ?? 0}`;
+    let seen = measure();
+    const observer = new ResizeObserver(() => {
+      const now = measure();
+      if (now === seen) return;
+      seen = now;
+      relayout();
+    });
     observer.observe(root);
     if (panelRef.current) observer.observe(panelRef.current);
     window.addEventListener("orientationchange", relayout);

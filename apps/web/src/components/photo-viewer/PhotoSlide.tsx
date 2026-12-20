@@ -87,7 +87,15 @@ export default function PhotoSlide({
   // The better file: decoded off screen, then swapped in. Candidates run from the wanted size down.
   useEffect(() => {
     if (leaving) return;
-    const candidates = detail ? sources.detail : [sources.display];
+    // The preview asks for the screen-sized file; if that one will not load, the next smaller does.
+    const candidates = detail
+      ? sources.detail
+      : [
+          sources.display,
+          ...sources.detail.filter(
+            (file) => file.url !== sources.display.url && file.size.w < sources.display.size.w
+          )
+        ];
     const current = bestRef.current;
     const wanted = candidates.filter(
       (file) => file.url !== preview && (!current || file.size.w > current.size.w)
