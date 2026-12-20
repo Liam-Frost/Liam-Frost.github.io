@@ -88,7 +88,7 @@
 
 ### 3.3 空值是有意的编辑结果
 
-实际模型的 `description` 为 `LocalizedText | null`。后台编辑器在五语均无非空内容时提交 `null`；API 底层去除空白字符串。前台 `PhotoModal` 通过 `description ? ... : null` 判断，不渲染空描述段落。若只删除一个语言键，而其他语言有文字，回退可能显示其他语言的描述，因此决定不写时，应五语均清空并持久化为 `null`，不是写入 `""`、`—`、`N/A` 或伪造一句话。
+实际模型的 `description` 为 `LocalizedText | null`。后台编辑器在五语均无非空内容时提交 `null`；API 底层去除空白字符串。前台照片信息面板（`PhotoInfo`）通过 `description ? ... : null` 判断，不渲染空描述段落。若只删除一个语言键，而其他语言有文字，回退可能显示其他语言的描述，因此决定不写时，应五语均清空并持久化为 `null`，不是写入 `""`、`—`、`N/A` 或伪造一句话。
 
 ## 4. Accessibility & Alt Text — 无障碍编辑
 

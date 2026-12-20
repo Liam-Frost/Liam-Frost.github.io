@@ -1,5 +1,5 @@
 import { COLLECTION_SORTS, sortCollection, type CollectionSort } from "../lib/collectionSort";
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import type {
   AdminMediaItem,
   CollectionSettings,

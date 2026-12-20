@@ -13,8 +13,6 @@
   --blue: rgb(var(--blue-rgb));
   --mist: rgb(var(--mist-rgb));
   --sand: rgb(var(--sand-rgb));
-  --chevron-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eae0cf' stroke-opacity='0.8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --chevron-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23213448' stroke-opacity='0.7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Typography (per-language) */
   --font-zh:
@@ -48,7 +46,14 @@
   --border: rgba(var(--sand-rgb), 0.22);
   /* Opaque enough to read over anything: tooltips and opened select lists. */
   --popover: rgba(var(--ink2-rgb), 0.94);
-  --select-chevron: var(--chevron-dark);
+  --surface-no-blur: color-mix(in srgb, var(--bg) 88%, var(--mist));
+  --focus-ring: var(--mist);
+  --light-card-tint: color-mix(in srgb, var(--sand) 22%, white);
+  --active-control: var(--mist);
+  --on-active-control: var(--navy);
+  --rating-ink: color-mix(in srgb, #e2b04a 80%, var(--sand));
+  --media-scrim: color-mix(in srgb, var(--navy) 28%, black);
+  --skeleton-shimmer: rgba(var(--sand-rgb), 0.24);
 
   --accent: var(--blue);
   --accent2: var(--mist);
@@ -123,14 +128,19 @@ html[data-theme="light"] {
   --emphasis: var(--blue);
   --bg2: rgb(var(--paper2-rgb));
 
-  --card: rgba(255, 255, 255, 0.74);
-  --card2: rgba(255, 255, 255, 0.86);
+  --card: color-mix(in srgb, var(--light-card-tint) 74%, transparent);
+  --card2: color-mix(in srgb, var(--light-card-tint) 86%, transparent);
   --text: rgba(var(--navy-rgb), 0.95);
   --muted: rgba(var(--navy-rgb), 0.78);
   --faint: rgba(var(--navy-rgb), 0.76);
   --border: rgba(var(--navy-rgb), 0.16);
   --popover: color-mix(in srgb, var(--sand) 30%, rgba(255, 255, 255, 0.96));
-  --select-chevron: var(--chevron-light);
+  --surface-no-blur: color-mix(in srgb, var(--sand) 30%, white);
+  --focus-ring: color-mix(in srgb, var(--blue) 75%, var(--navy));
+  --skeleton-shimmer: rgba(var(--blue-rgb), 0.16);
+  --active-control: var(--navy);
+  --on-active-control: var(--sand);
+  --rating-ink: color-mix(in srgb, #825307 78%, var(--navy));
 
   --fx-a: rgba(var(--mist-rgb), 0.26);
   --fx-b: rgba(var(--blue-rgb), 0.18);
@@ -148,14 +158,19 @@ html[data-theme="light"] {
     --emphasis: var(--blue);
     --bg2: rgb(var(--paper2-rgb));
 
-    --card: rgba(255, 255, 255, 0.74);
-    --card2: rgba(255, 255, 255, 0.86);
+    --card: color-mix(in srgb, var(--light-card-tint) 74%, transparent);
+    --card2: color-mix(in srgb, var(--light-card-tint) 86%, transparent);
     --text: rgba(var(--navy-rgb), 0.95);
     --muted: rgba(var(--navy-rgb), 0.78);
     --faint: rgba(var(--navy-rgb), 0.76);
     --border: rgba(var(--navy-rgb), 0.16);
     --popover: color-mix(in srgb, var(--sand) 30%, rgba(255, 255, 255, 0.96));
-    --select-chevron: var(--chevron-light);
+    --surface-no-blur: color-mix(in srgb, var(--sand) 30%, white);
+    --focus-ring: color-mix(in srgb, var(--blue) 75%, var(--navy));
+    --skeleton-shimmer: rgba(var(--blue-rgb), 0.16);
+    --active-control: var(--navy);
+    --on-active-control: var(--sand);
+    --rating-ink: color-mix(in srgb, #825307 78%, var(--navy));
 
     --fx-a: rgba(var(--mist-rgb), 0.26);
     --fx-b: rgba(var(--blue-rgb), 0.18);
@@ -303,34 +318,13 @@ img {
 */
 html[data-perf-filters="off"] .photoCard,
 html[data-perf-filters="off"] .photoOverlay,
-html[data-perf-filters="off"] .backdrop,
-html[data-perf-filters="off"] .input,
-html[data-perf-filters="off"] .select,
-html[data-perf-filters="off"] .metaItem {
+html[data-perf-filters="off"] .backdrop {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
-html[data-perf-filters="off"] .photoCard,
-html[data-perf-filters="off"] .photoOverlay,
-html[data-perf-filters="off"] .metaItem,
-html[data-perf-filters="off"] .input {
-  background: rgba(var(--sand-rgb), 0.12);
-}
-
-html[data-perf-filters="off"] .select {
-  background-color: rgba(var(--sand-rgb), 0.12);
-}
-
-html[data-theme="light"][data-perf-filters="off"] .photoCard,
-html[data-theme="light"][data-perf-filters="off"] .photoOverlay,
-html[data-theme="light"][data-perf-filters="off"] .metaItem,
-html[data-theme="light"][data-perf-filters="off"] .input {
-  background: rgba(255, 255, 255, 0.82);
-}
-
-html[data-theme="light"][data-perf-filters="off"] .select {
-  background-color: rgba(255, 255, 255, 0.82);
+html[data-perf-filters="off"] .photoCard {
+  background-color: var(--surface-no-blur);
 }
 
 html[data-perf-filters="off"] .bgFx::before {
@@ -745,6 +739,13 @@ html[data-theme="light"] .bgFx::after {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.heroPortrait .avatarInk {
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: cover;
 }
 
 .heroStats {
@@ -1706,6 +1707,15 @@ html[data-theme="light"] .stackDetail {
     height: auto;
     max-height: min(86dvh, 640px);
     border-radius: 20px 20px 0 0;
+  }
+
+  .mediaDrawer.isCompact .mediaDrawerScroll {
+    height: auto;
+  }
+
+  .mediaDrawer.isCompact .mediaDrawerBody {
+    height: auto;
+    max-height: min(86dvh, 640px);
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
 
@@ -1919,132 +1929,6 @@ html[data-theme="light"] .stackDetail {
   align-items: center;
 }
 
-.input {
-  border-radius: 14px;
-  padding: 12px 12px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--text);
-  outline: none;
-  min-width: 240px;
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-}
-
-.input::placeholder {
-  color: var(--faint);
-}
-
-.input:focus {
-  border-color: rgba(var(--mist-rgb), 0.5);
-  box-shadow: 0 0 0 3px rgba(var(--mist-rgb), 0.22);
-}
-
-/*
- * Native <select> in the site's style: our own arrow and focus ring instead of the browser's, so the
- * keyboard, screen reader and phone pickers stay native. Browsers with customizable selects
- * (appearance: base-select) also get the opened list in the same glass style; others show their own.
- */
-.select {
-  appearance: none;
-  -webkit-appearance: none;
-  border-radius: 14px;
-  padding: 12px 38px 12px 12px;
-  border: 1px solid var(--border);
-  background-color: var(--card);
-  background-image: var(--select-chevron);
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 16px;
-  color: var(--text);
-  font: inherit;
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  cursor: pointer;
-  outline: none;
-  transition:
-    border-color 160ms var(--ease),
-    box-shadow 160ms var(--ease);
-}
-
-.select:hover {
-  border-color: rgba(var(--mist-rgb), 0.42);
-}
-
-.select:focus-visible {
-  border-color: rgba(var(--mist-rgb), 0.5);
-  box-shadow: 0 0 0 3px rgba(var(--mist-rgb), 0.22);
-}
-
-.select option {
-  background-color: var(--bg2);
-  color: var(--text);
-}
-
-.selectSmall {
-  padding: 10px 34px 10px 12px;
-  border-radius: 12px;
-  background-position: right 10px center;
-}
-
-@supports (appearance: base-select) {
-  .select,
-  .select::picker(select) {
-    appearance: base-select;
-  }
-
-  .select {
-    display: inline-flex;
-    align-items: center;
-    background-image: none;
-  }
-
-  .select::picker-icon {
-    content: "";
-    width: 16px;
-    height: 16px;
-    margin-inline-start: auto;
-    background: var(--select-chevron) center / 16px no-repeat;
-    transition: rotate 180ms var(--ease);
-  }
-
-  .select:open::picker-icon {
-    rotate: 180deg;
-  }
-
-  .select::picker(select) {
-    margin-block: 6px;
-    padding: 5px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--popover);
-    color: var(--text);
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(16px) saturate(1.2);
-  }
-
-  .select option {
-    padding: 8px 10px;
-    border-radius: 9px;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .select option:hover,
-  .select option:focus-visible {
-    background: rgba(var(--mist-rgb), 0.2);
-    outline: none;
-  }
-
-  .select option:checked {
-    font-weight: 650;
-  }
-
-  .select option::checkmark {
-    color: var(--accent2);
-  }
-}
-
 /* Tooltip (components/Tooltip.tsx): the site's styled replacement for title tooltips. */
 .tooltipAnchor {
   display: inline-flex;
@@ -2204,7 +2088,7 @@ html[data-theme="light"] .stackDetail {
   background: rgba(var(--mist-rgb), 0.16);
 }
 
-/* Modal */
+/* Backdrop of the detail drawer */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -2217,22 +2101,9 @@ html[data-theme="light"] .stackDetail {
   -webkit-backdrop-filter: blur(6px);
 }
 
-.modal {
-  width: var(--modal-w);
-  height: var(--modal-h);
-  display: grid;
-  grid-template-columns: var(--media-w) var(--side-w);
-  gap: 0;
-  overflow: hidden;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .backdrop {
     animation: backdropIn 160ms var(--ease) both;
-  }
-
-  .modal {
-    animation: modalIn 200ms var(--ease) both;
   }
 
   @keyframes backdropIn {
@@ -2243,98 +2114,20 @@ html[data-theme="light"] .stackDetail {
       opacity: 1;
     }
   }
-
-  @keyframes modalIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
 }
 
-.modalMedia {
-  width: var(--media-w);
-  height: var(--media-h);
-  background: rgba(var(--navy-rgb), 0.18);
-  overflow: hidden;
-  min-width: 0;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-}
-
-.modalImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  display: block;
-}
-
-.modalMedia.isCrop .modalImg {
-  object-fit: cover;
-}
-
-.modalSide {
-  width: var(--side-w);
-  height: var(--side-h);
-  padding: 16px;
-  min-height: 0;
-  min-width: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: grid;
-  gap: 12px;
-  align-content: start;
-}
-
-.modalTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.modalTitle {
-  margin: 0;
-  font-size: 16px;
-}
-
-.metaList {
-  display: grid;
-  gap: 10px;
-}
-
-.metaItem {
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-}
-
-.metaKey {
-  color: var(--faint);
-  font-size: 12px;
-}
-
-.metaVal {
+/* Controls over photos need an opaque surface, including in the portal on document.body. */
+.btn.imageViewerControl {
+  background: var(--surface-no-blur);
   color: var(--text);
-  font-size: 13px;
-  line-height: 1.55;
 }
 
-.modalNav {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+.btn.imageViewerControl:hover {
+  background: var(--bg2);
+}
+
+.btn.imageViewerControl:focus-visible {
+  outline-color: var(--focus-ring);
 }
 
 /* Spotify dock */
@@ -2363,8 +2156,8 @@ html[data-theme="light"] .stackDetail {
   height: 100px;
   overflow: hidden;
   border-radius: 16px;
-  background: rgba(8, 14, 11, 0.78);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+  background: var(--popover);
+  box-shadow: var(--shadow);
   transform-origin: right bottom;
   transition:
     opacity 180ms var(--ease),
@@ -2385,10 +2178,10 @@ html[data-theme="light"] .stackDetail {
   height: 54px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(30, 215, 96, 0.5);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  color: #1ed760;
-  background: rgba(8, 14, 11, 0.6);
+  color: var(--text);
+  background: var(--surface-no-blur);
   box-shadow: 0 16px 44px rgba(0, 0, 0, 0.3);
   opacity: 0;
   pointer-events: none;
@@ -2413,8 +2206,8 @@ html[data-theme="light"] .stackDetail {
 .spotifyDockButton:hover,
 .spotifyDockButton:focus-visible {
   transform: translateY(-2px) scale(1.03);
-  border-color: rgba(30, 215, 96, 0.92);
-  background: rgba(8, 14, 11, 0.82);
+  border-color: var(--focus-ring);
+  background: var(--bg2);
 }
 
 .spotifyDockButton svg {
@@ -2431,10 +2224,10 @@ html[data-theme="light"] .stackDetail {
   height: 28px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.76);
-  background: rgba(8, 14, 11, 0.86);
+  color: var(--muted);
+  background: var(--surface-no-blur);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
   cursor: pointer;
   transition:
@@ -2452,8 +2245,8 @@ html[data-theme="light"] .stackDetail {
 
 .spotifyDockClose:hover,
 .spotifyDockClose:focus-visible {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.42);
+  color: var(--text);
+  border-color: var(--focus-ring);
   transform: translateY(-1px) scale(1.03);
 }
 
@@ -2477,9 +2270,9 @@ html[data-theme="light"] .stackDetail {
   align-items: stretch;
   justify-content: center;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--border);
   border-radius: inherit;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--card);
   padding: 12px;
   transition: border-color 180ms var(--ease);
 }
@@ -2507,7 +2300,11 @@ html[data-theme="light"] .stackDetail {
 .spotifyCardBackdropShade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.8));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-no-blur) 82%, transparent),
+    var(--surface-no-blur)
+  );
 }
 
 .spotifyCardCoverButton {
@@ -2595,7 +2392,7 @@ html[data-theme="light"] .stackDetail {
   border: 0;
   border-radius: 999px;
   padding: 0;
-  color: #baaeba;
+  color: var(--muted);
   background: transparent;
   cursor: pointer;
   transition:
@@ -2605,8 +2402,8 @@ html[data-theme="light"] .stackDetail {
 
 .spotifyCardSkip:hover,
 .spotifyCardSkip:focus-visible {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  background: var(--card2);
 }
 
 .spotifyCardSkip svg {
@@ -2629,7 +2426,7 @@ html[data-theme="light"] .stackDetail {
 }
 
 .spotifyCardIcon {
-  color: #baaeba;
+  color: var(--muted);
 }
 
 .spotifyCardText {
@@ -2648,13 +2445,13 @@ html[data-theme="light"] .stackDetail {
 }
 
 .spotifyCardText h2 {
-  color: #d6d1d4;
+  color: var(--text);
   font-size: 14px;
   font-weight: 650;
 }
 
 .spotifyCardText p {
-  color: #baaeba;
+  color: var(--muted);
   font-size: 14px;
   font-weight: 500;
 }
@@ -2686,14 +2483,14 @@ html[data-theme="light"] .stackDetail {
   0% {
     box-shadow:
       0 16px 44px rgba(0, 0, 0, 0.3),
-      0 0 0 0 rgba(30, 215, 96, 0.45);
+      0 0 0 0 rgba(var(--blue-rgb), 0.45);
   }
 
   70%,
   100% {
     box-shadow:
       0 16px 44px rgba(0, 0, 0, 0.3),
-      0 0 0 12px rgba(30, 215, 96, 0);
+      0 0 0 12px transparent;
   }
 }
 
@@ -2785,17 +2582,6 @@ html[data-theme="light"] .stackDetail {
 }
 
 /* Responsive */
-@media (max-width: 980px) {
-  .modal {
-    grid-template-columns: 1fr;
-    grid-template-rows: var(--media-h) var(--side-h);
-  }
-
-  .modalSide {
-    width: 100%;
-  }
-}
-
 @media (max-width: 760px) {
   .input {
     min-width: 0;
@@ -3308,7 +3094,7 @@ html[data-theme="light"] .stackDetail {
   padding: 14px 16px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: rgba(0, 0, 0, 0.18);
+  background: var(--card);
   overflow-x: auto;
 }
 
@@ -3535,12 +3321,12 @@ html[data-theme="light"] .stackDetail {
 }
 
 .mediaBadge-watching {
-  background: rgba(84, 160, 120, 0.22);
-  border-color: rgba(84, 160, 120, 0.4);
+  background: rgba(var(--blue-rgb), 0.18);
+  border-color: rgba(var(--blue-rgb), 0.4);
 }
 
 .mediaPoster .mediaBadge-watching {
-  background: rgba(46, 120, 84, 0.85);
+  background: color-mix(in srgb, var(--navy) 76%, var(--blue));
 }
 
 .mediaBadge-dropped {
@@ -3581,7 +3367,7 @@ html[data-theme="light"] .stackDetail {
 }
 
 .starOn {
-  color: #d9a441;
+  color: var(--rating-ink);
 }
 
 .starOff {
@@ -3727,8 +3513,8 @@ html[data-theme="light"] .stackDetail {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: #fff;
-  background: rgba(8, 14, 11, 0.72);
+  color: var(--text);
+  background: var(--surface-no-blur);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -3747,8 +3533,8 @@ html[data-theme="light"] .stackDetail {
 
 .playButton:hover,
 .playButton.isPlaying {
-  background: #1db954;
-  color: #0b1410;
+  background: var(--active-control);
+  color: var(--on-active-control);
 }
 
 .playButton:hover {
@@ -3957,7 +3743,7 @@ html[data-theme="light"] .stackDetail {
 }
 
 .reviewStars {
-  color: #e2b04a;
+  color: var(--rating-ink);
   letter-spacing: 1px;
 }
 
@@ -3972,7 +3758,7 @@ html[data-theme="light"] .stackDetail {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #e2b04a;
+  background: var(--rating-ink);
 }
 
 .reviewRatingCount {
@@ -4150,8 +3936,18 @@ html[data-theme="light"] .stackDetail {
 .mediaDrawer {
   width: min(560px, 100vw);
   height: 100dvh;
-  overflow-y: auto;
+  overflow: hidden;
   border-radius: var(--radius) 0 0 var(--radius);
+  padding: 0;
+}
+
+.mediaDrawerScroll {
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* The part that scrolls (components/ui/ScrollArea.tsx). */
+.mediaDrawerBody {
   padding: 18px 22px 28px;
   display: grid;
   align-content: start;
@@ -4178,6 +3974,9 @@ html[data-theme="light"] .stackDetail {
 @media (max-width: 560px) {
   .mediaDrawer {
     border-radius: 0;
+  }
+
+  .mediaDrawerBody {
     padding: 14px 16px 24px;
   }
 }

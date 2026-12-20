@@ -1,4 +1,7 @@
+import "../../../web/src/components/loading-skeleton.css";
 import "./loading-skeleton.css";
+
+/** The admin's generic placeholder. The public site uses layout-bound ones (web: components/skeleton). */
 export default function LoadingSkeleton({
   label,
   variant = "cards",

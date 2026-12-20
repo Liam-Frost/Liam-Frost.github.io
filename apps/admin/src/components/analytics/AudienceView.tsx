@@ -1,4 +1,4 @@
-import LoadingSkeleton from "../../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../LoadingSkeleton";
 import type { AnalyticsAudience, AnalyticsCount } from "@liam-frost/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";

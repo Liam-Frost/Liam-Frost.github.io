@@ -24,6 +24,7 @@ export default function PhotoCard({ photo, onOpen, priority = false }: Props) {
     <button
       type="button"
       className="photoCard"
+      data-photo-id={photo.id}
       onClick={() => onOpen(photo.id)}
       aria-label={t("photo.open", { title })}
     >

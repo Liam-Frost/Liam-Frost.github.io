@@ -19,7 +19,7 @@ import { api, request } from "../lib/api";
 import { mediaKey } from "../hooks/useMedia";
 import { LANGS, LANG_LABELS, type Lang } from "../lib/i18n";
 import { refreshSiteSettings } from "../../../web/src/data/useSiteSettings";
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import { copyrightPageLabels, settingsDate } from "../components/settings/copy";
 import {
   SettingsActions,

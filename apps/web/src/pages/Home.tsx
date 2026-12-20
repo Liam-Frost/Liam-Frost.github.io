@@ -1,7 +1,12 @@
 import { useSiteSettings } from "../data/useSiteSettings";
 import { refreshPresentation, usePresentation } from "../data/usePresentation";
 import { useStack } from "../data/useStack";
-import LoadingSkeleton from "../components/LoadingSkeleton";
+import {
+  ContactSkeleton,
+  HomeCollectionSkeleton,
+  PhotoWallSkeleton,
+  ProjectGridSkeleton
+} from "../components/skeleton/Skeleton";
 import PageLoading from "../components/PageLoading";
 import { useContactState } from "../data/useContact";
 import ContactIcon from "../components/ContactIcon";
@@ -10,6 +15,7 @@ import { ChevronDown } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 
 import AboutSection from "../components/AboutSection";
+import HeroAvatar from "../components/HeroAvatar";
 import HeroStats from "../components/HeroStats";
 import HomeCollection from "../components/HomeCollection";
 import PhotoCard from "../components/PhotoCard";
@@ -154,12 +160,7 @@ export default function HomePage() {
 
               {settings?.avatarUrl && (
                 <Reveal after className="heroPortrait">
-                  <img
-                    className="avatarPhoto"
-                    src={settings.avatarUrl}
-                    alt=""
-                    fetchPriority="high"
-                  />
+                  <HeroAvatar key={settings.avatarUrl} src={settings.avatarUrl} />
                 </Reveal>
               )}
 
@@ -180,7 +181,8 @@ export default function HomePage() {
         (projectStatus === "loading" ? (
           <section className="section" id="projects">
             <div className="container">
-              <LoadingSkeleton label={t("projects.loading")} count={2} />
+              <h2 className="sectionTitle">{t("projects.title")}</h2>
+              <ProjectGridSkeleton label={t("projects.loading")} count={2} />
             </div>
           </section>
         ) : featuredProjects.length ? (
@@ -188,7 +190,6 @@ export default function HomePage() {
             <div className="container">
               <Reveal intensity="subtle">
                 <h2 className="sectionTitle">{t("projects.title")}</h2>
-                <p className="sectionSubtitle">{t("projects.home.subtitle")}</p>
               </Reveal>
 
               <div className="projectGrid">
@@ -212,7 +213,8 @@ export default function HomePage() {
         (collection.status === "loading" ? (
           <section className="section" id="watching">
             <div className="container">
-              <LoadingSkeleton label={t("collection.loading")} />
+              <h2 className="sectionTitle">{t("collection.home.title")}</h2>
+              <HomeCollectionSkeleton label={t("collection.loading")} />
             </div>
           </section>
         ) : (
@@ -224,11 +226,10 @@ export default function HomePage() {
           <div className="container">
             <Reveal intensity="subtle">
               <h2 className="sectionTitle">{t("featured.title")}</h2>
-              <p className="sectionSubtitle">{t("featured.subtitle")}</p>
             </Reveal>
 
             {photoStatus === "loading" ? (
-              <LoadingSkeleton label={t("featured.title")} />
+              <PhotoWallSkeleton label={t("featured.title")} count={8} />
             ) : (
               <div className="masonry" aria-label={t("featured.title")}>
                 {featured.map((p, idx) => (
@@ -254,7 +255,8 @@ export default function HomePage() {
         (contactLoading ? (
           <section className="section" id="contact">
             <div className="container">
-              <LoadingSkeleton label={t("contact.title")} variant="form" count={1} />
+              <h2 className="sectionTitle">{t("contact.title")}</h2>
+              <ContactSkeleton label={t("contact.title")} />
             </div>
           </section>
         ) : contact && (contact.email || contact.links.length > 0) ? (
@@ -262,7 +264,6 @@ export default function HomePage() {
             <div className="container">
               <Reveal intensity="subtle">
                 <h2 className="sectionTitle">{t("contact.title")}</h2>
-                <p className="sectionSubtitle">{t("contact.subtitle")}</p>
               </Reveal>
 
               <Reveal after>
@@ -336,7 +337,6 @@ function HomeSkillsSection() {
       <div className="container">
         <Reveal intensity="subtle">
           <h2 className="sectionTitle">{t("skills.title")}</h2>
-          <p className="sectionSubtitle">{t("skills.subtitle")}</p>
         </Reveal>
         {scrollMotion ? (
           <TechStack data={stack} scrollMotion />

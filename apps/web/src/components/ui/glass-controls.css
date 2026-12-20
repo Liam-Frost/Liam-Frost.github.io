@@ -1,0 +1,231 @@
+/*
+ * Form controls in the site's Liquid Glass (tokens: .glassScope in navigation.css), and the
+ * scrollbar used inside components.
+ */
+
+/* Search field */
+.glassField {
+  --glass-blur: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 240px;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--ios-secondary);
+  cursor: text;
+}
+
+.glassField > svg {
+  flex: none;
+}
+
+.glassField input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ios-label);
+  font: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.glassField input::placeholder {
+  color: var(--ios-secondary);
+  opacity: 1;
+}
+
+.glassField input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.glassField:focus-within {
+  box-shadow:
+    var(--glass-shadow),
+    0 0 0 3px color-mix(in srgb, var(--ios-blue) 45%, transparent);
+}
+
+/* Select: trigger */
+.glassSelect {
+  --glass-blur: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 18px;
+  border: 0;
+  background: none;
+  color: var(--ios-label);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.glassSelect.isSmall {
+  min-height: 36px;
+  padding: 0 10px 0 14px;
+}
+
+.glassSelectIcon {
+  display: inline-flex;
+  color: var(--ios-secondary);
+  transition: rotate 200ms var(--ios-ease);
+}
+
+.glassSelect[data-popup-open] .glassSelectIcon {
+  rotate: 180deg;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glassSelect:hover:not(:active) {
+    --glass-scale: 1.02;
+  }
+}
+
+/* Select: list */
+.glassSelectPositioner {
+  z-index: 140;
+}
+
+.glassSelectPopup {
+  min-width: max(var(--anchor-width), 148px);
+  border-radius: 18px;
+  box-shadow: var(--glass-shadow-lifted);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 140ms ease,
+    transform 180ms var(--ios-ease);
+}
+
+.glassSelectPopup[data-starting-style],
+.glassSelectPopup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96) translateY(-4px);
+}
+
+.glassSelectScroll {
+  border-radius: inherit;
+}
+
+.glassSelectList {
+  max-height: min(var(--available-height), 420px);
+  padding: 6px;
+  outline: none;
+}
+
+.glassSelectScroll[data-has-overflow-y] .glassSelectList {
+  padding-right: 16px;
+}
+
+.glassSelectItem {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px 0 10px;
+  border-radius: 12px;
+  color: var(--ios-label);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+
+.glassSelectItem[data-highlighted] {
+  background: color-mix(in srgb, var(--ios-blue) 18%, transparent);
+}
+
+.glassSelectItem[data-selected] {
+  color: var(--ios-blue);
+  font-weight: 600;
+}
+
+.glassSelectCheck {
+  display: inline-flex;
+  grid-column: 1;
+}
+
+.glassSelectItem > :last-child {
+  grid-column: 2;
+}
+
+/*
+ * Scrollbar inside components. At rest a thin line; the pointer on it, or a drag, widens the thumb
+ * and shows the track. The bar lies over the content's edge and takes no layout width.
+ */
+.scrollArea {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.scrollAreaViewport {
+  height: 100%;
+  overscroll-behavior: contain;
+  outline-offset: -2px;
+}
+
+.scrollAreaBar {
+  --bar-thumb: 3px;
+  position: absolute;
+  inset: 0 1px 0 auto;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  width: 14px;
+  padding: 3px;
+  margin-block: 6px;
+  border-radius: 999px;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  transition:
+    opacity 200ms ease,
+    background-color 160ms ease;
+}
+
+.scrollAreaBar[data-has-overflow-y] {
+  opacity: 1;
+}
+
+.scrollAreaThumb {
+  width: var(--bar-thumb);
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 34%, transparent);
+  transition:
+    width 160ms var(--ease),
+    background-color 160ms ease;
+}
+
+.scrollAreaBar:hover,
+.scrollAreaBar:active,
+.scrollAreaBar:has(.scrollAreaThumb:active) {
+  --bar-thumb: 8px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.scrollAreaBar:hover .scrollAreaThumb,
+.scrollAreaBar:active .scrollAreaThumb {
+  background: color-mix(in srgb, currentColor 52%, transparent);
+}
+
+.scrollAreaThumb:active {
+  background: color-mix(in srgb, currentColor 66%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glassSelectPopup,
+  .glassSelectIcon,
+  .scrollAreaBar,
+  .scrollAreaThumb {
+    transition: none;
+  }
+}

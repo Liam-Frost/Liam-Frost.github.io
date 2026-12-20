@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 import { useI18n } from "../lib/i18n";
 import { useScrollLock } from "../lib/useScrollLock";
+import ScrollArea from "./ui/ScrollArea";
 
 /**
  * Side panel for one entry or person. Esc, the backdrop and the close button call onClose; Tab stays
@@ -24,6 +25,7 @@ export default function DetailDrawer({
   const { t } = useI18n();
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useScrollLock(true);
 
@@ -58,7 +60,7 @@ export default function DetailDrawer({
 
   // A link inside the panel opens another entry or person in the same panel: start it at the top.
   useEffect(() => {
-    panelRef.current?.scrollTo({ top: 0 });
+    scrollRef.current?.scrollTo({ top: 0 });
   }, [id]);
 
   return (
@@ -76,12 +78,23 @@ export default function DetailDrawer({
         aria-modal="true"
         aria-labelledby={labelledBy}
       >
-        <div className="mediaDrawerTop">
-          <button ref={closeRef} className="btn btnGhost btnSmall" type="button" onClick={onClose}>
-            {t("collection.close")}
-          </button>
-        </div>
-        {children}
+        <ScrollArea
+          className="mediaDrawerScroll"
+          viewportClassName="mediaDrawerBody"
+          viewportRef={scrollRef}
+        >
+          <div className="mediaDrawerTop">
+            <button
+              ref={closeRef}
+              className="btn btnGhost btnSmall"
+              type="button"
+              onClick={onClose}
+            >
+              {t("collection.close")}
+            </button>
+          </div>
+          {children}
+        </ScrollArea>
       </aside>
     </div>
   );

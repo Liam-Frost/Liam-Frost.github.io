@@ -1,4 +1,4 @@
-import LoadingSkeleton from "./LoadingSkeleton";
+import { AboutSkeleton } from "./skeleton/Skeleton";
 import { splitEmphasis } from "@liam-frost/shared";
 import { useMemo } from "react";
 
@@ -49,7 +49,7 @@ export default function AboutSection() {
           </div>
         </Reveal>
 
-        {!about && <LoadingSkeleton label={t("about.title")} variant="rows" count={2} />}
+        {!about && <AboutSkeleton label={t("about.title")} />}
         {text && (
           <Reveal>
             <figure className="manifesto">

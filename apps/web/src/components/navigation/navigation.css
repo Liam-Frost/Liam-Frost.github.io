@@ -1,17 +1,23 @@
 /* The site's navigation: the bare top row, the floating tab bar and the glass buttons. */
 
-/* Tokens CupertinoCN reads, mapped to the site's palette. Dark first, like globals.css. */
-.glassScope {
+/* Tokens CupertinoCN reads, mapped to the site's palette. Dark first, like globals.css.
+   .glassDark keeps the dark set in a light theme, for glass that always lies over dark content (the
+   photo viewer); so the label and surface are spelled out instead of following --text and --bg2. */
+.glassScope,
+.glassDark,
+[data-ink="light"] {
   --ios-font: var(--font-sans);
   --ios-blue: color-mix(in srgb, var(--mist) 62%, white);
-  --ios-label: var(--text);
+  --ios-label: rgba(var(--sand-rgb), 0.96);
   /* Opaque: a translucent stroke darkens wherever an icon's paths overlap. */
   --ios-secondary: color-mix(in srgb, var(--sand) 82%, var(--navy));
-  --ios-surface: var(--bg2);
+  --ios-surface: rgb(var(--ink2-rgb));
   --glass-opaque-wash: rgba(var(--ink2-rgb), 74%);
   --glass-regular-wash: rgba(var(--navy-rgb), 34%);
   --glass-clear-wash: rgba(var(--sand-rgb), 4%);
   --glass-rim-alpha: 0.55;
+  --tab-lens-glint: rgba(var(--sand-rgb), 10%);
+  --tab-lens-drag-glint: rgba(var(--sand-rgb), 6%);
   --glass-shade: rgb(0 0 0 / 20%);
   --glass-shadow:
     0 16px 36px -14px rgb(8 14 22 / 58%), 0 3px 10px -3px rgb(8 14 22 / 30%),
@@ -21,18 +27,19 @@
     0 0.5px 1px rgb(8 14 22 / 38%);
   --tab-copy-fill: rgba(var(--sand-rgb), 15%);
   --tabbar-selected-wash: rgba(var(--sand-rgb), 22%);
-  --tabbar-selected-text: #f6f1e7;
+  --tabbar-selected-text: var(--sand);
   --tabbar-selected-shadow: 0 2px 8px rgb(8 14 22 / 22%), 0 0.5px 1px rgb(8 14 22 / 18%);
 }
 
-html[data-theme="light"] .glassScope {
+html[data-theme="light"] .glassScope,
+[data-ink="dark"] {
   --ios-blue: color-mix(in srgb, var(--blue) 72%, var(--navy));
   --ios-label: var(--navy);
   --ios-secondary: color-mix(in srgb, var(--navy) 76%, var(--sand));
   --ios-surface: var(--sand);
-  --glass-opaque-wash: rgb(244 238 226 / 80%);
-  --glass-regular-wash: rgb(250 246 238 / 42%);
-  --glass-clear-wash: rgb(255 255 255 / 8%);
+  --glass-opaque-wash: rgba(var(--sand-rgb), 80%);
+  --glass-regular-wash: rgba(var(--sand-rgb), 42%);
+  --glass-clear-wash: color-mix(in srgb, var(--light-card-tint) 8%, transparent);
   --glass-rim-alpha: 1;
   --glass-shade: rgba(var(--navy-rgb), 7%);
   --glass-shadow:
@@ -41,8 +48,8 @@ html[data-theme="light"] .glassScope {
   --glass-shadow-lifted:
     0 24px 48px -14px rgba(var(--navy-rgb), 36%), 0 8px 16px -4px rgba(var(--navy-rgb), 16%),
     0 0.5px 1px rgba(var(--navy-rgb), 12%);
-  --tab-copy-fill: rgb(255 255 255 / 46%);
-  --tabbar-selected-wash: rgb(255 255 255 / 74%);
+  --tab-copy-fill: color-mix(in srgb, var(--light-card-tint) 46%, transparent);
+  --tabbar-selected-wash: color-mix(in srgb, var(--light-card-tint) 74%, transparent);
   --tabbar-selected-text: var(--ios-blue);
   --tabbar-selected-shadow:
     0 2px 8px rgba(var(--navy-rgb), 10%), 0 0.5px 1px rgba(var(--navy-rgb), 8%);
@@ -54,9 +61,9 @@ html[data-theme="light"] .glassScope {
     --ios-label: var(--navy);
     --ios-secondary: color-mix(in srgb, var(--navy) 76%, var(--sand));
     --ios-surface: var(--sand);
-    --glass-opaque-wash: rgb(244 238 226 / 80%);
-    --glass-regular-wash: rgb(250 246 238 / 42%);
-    --glass-clear-wash: rgb(255 255 255 / 8%);
+    --glass-opaque-wash: rgba(var(--sand-rgb), 80%);
+    --glass-regular-wash: rgba(var(--sand-rgb), 42%);
+    --glass-clear-wash: color-mix(in srgb, var(--light-card-tint) 8%, transparent);
     --glass-rim-alpha: 1;
     --glass-shade: rgba(var(--navy-rgb), 7%);
     --glass-shadow:
@@ -65,11 +72,144 @@ html[data-theme="light"] .glassScope {
     --glass-shadow-lifted:
       0 24px 48px -14px rgba(var(--navy-rgb), 36%), 0 8px 16px -4px rgba(var(--navy-rgb), 16%),
       0 0.5px 1px rgba(var(--navy-rgb), 12%);
-    --tab-copy-fill: rgb(255 255 255 / 46%);
-    --tabbar-selected-wash: rgb(255 255 255 / 74%);
+    --tab-copy-fill: color-mix(in srgb, var(--light-card-tint) 46%, transparent);
+    --tabbar-selected-wash: color-mix(in srgb, var(--light-card-tint) 74%, transparent);
     --tabbar-selected-text: var(--ios-blue);
     --tabbar-selected-shadow:
       0 2px 8px rgba(var(--navy-rgb), 10%), 0 0.5px 1px rgba(var(--navy-rgb), 8%);
+  }
+}
+
+/*
+ * Ink that follows the backdrop (lib/useBackdropTone.ts). A bar whose marks would be lost against
+ * what is behind it takes the other set of tokens (data-ink, above) or a veil: a wash strong enough
+ * to carry the marks over anything. The colours are registered so that the switch is one glide of
+ * the tokens themselves, and everything drawn from them moves together.
+ */
+@property --ios-label {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ios-secondary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ios-blue {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --glass-opaque-wash {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --glass-regular-wash {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --glass-clear-wash {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --glass-shade {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tab-copy-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tabbar-selected-wash {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tabbar-selected-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --mark-shadow {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+@property --glass-rim-alpha {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+[data-ink="light"][data-veil] {
+  --glass-opaque-wash: rgba(var(--ink2-rgb), 86%);
+  --glass-regular-wash: rgba(var(--ink2-rgb), 76%);
+  --glass-clear-wash: rgba(var(--ink2-rgb), 72%);
+}
+
+[data-ink="dark"][data-veil] {
+  --glass-opaque-wash: rgba(var(--paper2-rgb), 88%);
+  /* A little more than the dark veil: dark ink on a light wash over black needs it to stay ahead. */
+  --glass-regular-wash: rgba(var(--sand-rgb), 80%);
+  --glass-clear-wash: rgba(var(--sand-rgb), 78%);
+}
+
+[data-tone-moving] {
+  --tone-glide: 340ms cubic-bezier(0.3, 0, 0.2, 1);
+  transition:
+    --ios-label var(--tone-glide),
+    --ios-secondary var(--tone-glide),
+    --ios-blue var(--tone-glide),
+    --glass-opaque-wash var(--tone-glide),
+    --glass-regular-wash var(--tone-glide),
+    --glass-clear-wash var(--tone-glide),
+    --glass-shade var(--tone-glide),
+    --glass-rim-alpha var(--tone-glide),
+    --tab-copy-fill var(--tone-glide),
+    --tabbar-selected-wash var(--tone-glide),
+    --tabbar-selected-text var(--tone-glide),
+    --mark-shadow var(--tone-glide);
+}
+
+/* The tokens glide; the marks and the wash follow them frame by frame instead of fading after them. */
+[data-tone-moving] :is(.cupertino-tab-trigger, .cupertino-glass-wash) {
+  transition-duration: 0s;
+}
+
+/* Never shown: each carries one tone's tokens so the script can read that tone's colours. */
+.toneProbe {
+  display: none;
+  color: var(--ios-secondary);
+  background-color: var(--glass-clear-wash);
+  border-top-color: var(--glass-regular-wash);
+  border-bottom-color: var(--glass-opaque-wash);
+  transition: none;
+}
+
+/* Where the bar gets a solid surface instead of glass (below), that is what the script must see. */
+html[data-perf-filters="off"] .siteTabDock > .toneProbe {
+  background-color: color-mix(in srgb, var(--ios-surface) 90%, transparent);
+  border-top-color: color-mix(in srgb, var(--ios-surface) 90%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--ios-surface) 90%, transparent);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .toneProbe {
+    background-color: var(--ios-surface);
+    border-top-color: var(--ios-surface);
+    border-bottom-color: var(--ios-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tone-moving] {
+    transition: none;
   }
 }
 
@@ -215,6 +355,20 @@ html[data-theme="light"] .glassScope {
   transition:
     opacity 140ms ease,
     transform 180ms var(--ios-ease);
+}
+
+/*
+ * Lists that open over anything (the language menu, selects): denser and more blurred than other
+ * glass, because they are read. Without the blur (low-end tier) they are all but solid.
+ */
+:is(.siteLangPopup, .glassSelectPopup) {
+  --glass-wash: color-mix(in srgb, var(--ios-surface) 88%, transparent);
+  --glass-blur: 28px;
+  --glass-saturate: 1.5;
+}
+
+html[data-perf-filters="off"] :is(.siteLangPopup, .glassSelectPopup) {
+  --glass-wash: color-mix(in srgb, var(--ios-surface) 97%, transparent);
 }
 
 .siteLangPopup[data-starting-style],
@@ -372,25 +526,34 @@ html[data-theme="light"] .glassScope {
   --lens-w: 25cqw;
 }
 
+.siteTabDock .cupertino-tab-list > .cupertino-tab-indicator {
+  --glass-wash: var(--tab-lens-glint);
+}
+
+.siteTabDock .cupertino-tab-list[data-scrubbing] > .cupertino-tab-indicator {
+  --glass-wash: var(--tab-lens-drag-glint);
+}
+
 .siteTabDock[data-resizing] .cupertino-tab-list > .cupertino-tab-indicator {
   transition: box-shadow 240ms ease;
 }
 
-/* A tab change: the lens slides as bare glass, the colour moves on the real icons. */
-.siteTabDock [data-glass-copy] .cupertino-tab-trigger {
+/* A tab change: the lens slides as bare glass, the colour moves on the real icons. Shared with the
+   other bars built on TabBarList (.glassBar: the photo viewer's). */
+:is(.siteTabDock, .glassBar) [data-glass-copy] .cupertino-tab-trigger {
   transition: opacity 140ms ease;
 }
 
 /* Same size as the selected real icon, so the hand-over between the two is invisible. */
-.siteTabDock [data-glass-copy] .cupertino-tab-trigger svg {
+:is(.siteTabDock, .glassBar) [data-glass-copy] .cupertino-tab-trigger svg {
   scale: 1.06;
 }
 
-.siteTabDock [data-lens-moving] [data-glass-copy] .cupertino-tab-trigger {
+:is(.siteTabDock, .glassBar) [data-lens-moving] [data-glass-copy] .cupertino-tab-trigger {
   opacity: 0;
 }
 
-.siteTabDock
+:is(.siteTabDock, .glassBar)
   .cupertino-tab-list[data-lens-moving]:not([data-glass-copy])
   > .cupertino-tab-trigger[data-active] {
   color: var(--ios-blue);
@@ -402,7 +565,7 @@ html[data-theme="light"] .glassScope {
   border-radius: inherit;
 }
 
-.glassScope :is(.btn:not(.siteIconButton), .contactCopy) {
+.glassScope :is(.btn:not(.siteIconButton, .imageViewerControl), .contactCopy) {
   --glass-blur: 5px;
   position: relative;
   isolation: isolate;
@@ -424,7 +587,7 @@ html[data-theme="light"] .glassScope {
   -webkit-tap-highlight-color: transparent;
 }
 
-.glassScope :is(.btn:not(.siteIconButton), .contactCopy):hover {
+.glassScope :is(.btn:not(.siteIconButton, .imageViewerControl), .contactCopy):hover {
   background: transparent;
   box-shadow: none;
   color: var(--ios-label);
@@ -460,7 +623,10 @@ body[data-selected-button="text"] .btn.btnSoft:not(.siteIconButton):hover {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .glassScope :is(.btn:not(.siteIconButton), .contactCopy):hover:not(:disabled):not(:active) {
+  .glassScope
+    :is(.btn:not(.siteIconButton, .imageViewerControl), .contactCopy):hover:not(:disabled):not(
+      :active
+    ) {
     --glass-scale: 1.02;
   }
 }

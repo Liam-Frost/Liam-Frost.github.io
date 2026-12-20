@@ -14,6 +14,8 @@ import { Link, useLocation } from "react-router";
 
 import { useI18n } from "../../lib/i18n";
 import { scrollToTop } from "../../lib/smoothScroll";
+import { useBackdropTone } from "../../lib/useBackdropTone";
+import { tabBarGlass, useLensTravel } from "./tabBarGlass";
 import { useScrollAdaptive } from "./useScrollAdaptive";
 import { isPlainClick, leaveMissingPage } from "./goHome";
 import { TabBar, TabBarList, TabBarTrigger } from "../../vendor/cupertinocn/tab-bar";
@@ -37,13 +39,11 @@ function activeTab(pathname: string) {
 
 const noop = () => {};
 const RESIZE_MS = 420;
-const LENS_MOVE_MS = 440;
 /** Forgives a pointer that slips off the edge of the bar for a moment. */
 const HOVER_LEAVE_MS = 140;
 
 export default function SiteTabBar({ settings }: { settings: SiteSettingsGroups["navigation"] }) {
   const { t } = useI18n();
-  const { refraction } = settings;
   const { pathname } = useLocation();
   const active = activeTab(pathname);
   const adaptive = useScrollAdaptive(settings.tabBarMode === "adaptive", pathname);
@@ -61,26 +61,9 @@ export default function SiteTabBar({ settings }: { settings: SiteSettingsGroups[
   const root = useRef<HTMLElement>(null);
 
   // A short stretch and settle whenever the selection moves, on top of the lens' spring.
-  const previous = useRef(active);
-  useLayoutEffect(() => {
-    if (previous.current === active) return;
-    previous.current = active;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const list = root.current?.querySelector("[data-slot=tab-bar-list]");
-    // While it travels the lens is bare glass over the real icons, which stay where they are.
-    list?.setAttribute("data-lens-moving", "");
-    const timer = window.setTimeout(() => list?.removeAttribute("data-lens-moving"), LENS_MOVE_MS);
-    list?.querySelector(":scope > .cupertino-tab-indicator")?.animate(
-      [
-        { "--lens-stretch": "0px", "--lens-squash": "0px" },
-        { "--lens-stretch": "15px", "--lens-squash": "3px", offset: 0.34 },
-        { "--lens-stretch": "-3px", "--lens-squash": "-1px", offset: 0.72 },
-        { "--lens-stretch": "0px", "--lens-squash": "0px" }
-      ],
-      { duration: LENS_MOVE_MS, easing: "ease-out" }
-    );
-    return () => window.clearTimeout(timer);
-  }, [active]);
+  useLensTravel(root, active);
+  // The marks take the other ink, or a veil, only where the theme's own would be lost.
+  useBackdropTone(root, { variant: settings.glass });
 
   // While the bar changes size the lens tracks it directly instead of re-springing every frame.
   const showLabels = settings.showLabels && !collapsed;
@@ -154,13 +137,7 @@ export default function SiteTabBar({ settings }: { settings: SiteSettingsGroups[
       onBlur={onBlur}
     >
       <TabBar value={active} onValueChange={noop} className="siteTabBar">
-        <TabBarList
-          className="siteTabGlass"
-          variant={settings.glass}
-          strength={refraction}
-          lensStrength={0.9 * refraction}
-          lensRim={Math.min(0.6, 0.3 + Math.max(0, refraction - 1) * 0.25)}
-        >
+        <TabBarList className="siteTabGlass" {...tabBarGlass(settings)}>
           {items}
         </TabBarList>
       </TabBar>

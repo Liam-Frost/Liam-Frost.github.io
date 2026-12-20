@@ -1,5 +1,5 @@
 import ContactIcon from "../../../web/src/components/ContactIcon";
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import {
   CONTACT_ICONS,
   type AdminContactResponse,

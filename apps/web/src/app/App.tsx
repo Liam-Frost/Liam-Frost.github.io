@@ -1,6 +1,11 @@
 import SiteMetadata from "../components/SiteMetadata";
 import { useSiteSettings, refreshSiteSettings } from "../data/useSiteSettings";
-import LoadingSkeleton from "../components/LoadingSkeleton";
+import {
+  CollectionPageSkeleton,
+  PrivacySkeleton,
+  ProjectDetailSkeleton
+} from "../components/skeleton/Skeleton";
+import { readCollectionView } from "../lib/collectionView";
 import PageLoading from "../components/PageLoading";
 import { usePresentation } from "../data/usePresentation";
 import { DEFAULT_SITE_SETTINGS } from "@liam-frost/shared";
@@ -97,7 +102,7 @@ export default function App() {
           <Route
             path="/privacy"
             element={
-              <Suspense fallback={<LoadingSkeleton label={t("privacy.title")} />}>
+              <Suspense fallback={<PrivacySkeleton label={t("privacy.title")} />}>
                 <PrivacyPage />
               </Suspense>
             }
@@ -107,9 +112,11 @@ export default function App() {
             element={
               <Suspense
                 fallback={
-                  <div className="container">
-                    <LoadingSkeleton label={t("collection.loading")} />
-                  </div>
+                  <CollectionPageSkeleton
+                    title={t("collection.title")}
+                    label={t("collection.loading")}
+                    view={readCollectionView()}
+                  />
                 }
               >
                 <CollectionPage />
@@ -119,13 +126,7 @@ export default function App() {
           <Route
             path="/projects/:slug"
             element={
-              <Suspense
-                fallback={
-                  <div className="container">
-                    <LoadingSkeleton label={t("collection.loading")} />
-                  </div>
-                }
-              >
+              <Suspense fallback={<ProjectDetailSkeleton label={t("projects.loading")} />}>
                 <ProjectDetailPage />
               </Suspense>
             }
