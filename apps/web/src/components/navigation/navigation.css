@@ -146,18 +146,19 @@ html[data-theme="light"] .glassScope,
 }
 
 [data-ink="light"][data-veil] {
-  --glass-opaque-wash: rgba(var(--ink2-rgb), 92%);
-  --glass-regular-wash: rgba(var(--ink2-rgb), 90%);
-  --glass-clear-wash: rgba(var(--ink2-rgb), 88%);
+  --glass-opaque-wash: rgba(var(--ink2-rgb), 86%);
+  --glass-regular-wash: rgba(var(--ink2-rgb), 76%);
+  --glass-clear-wash: rgba(var(--ink2-rgb), 72%);
 }
 
 [data-ink="dark"][data-veil] {
-  --glass-opaque-wash: rgba(var(--paper2-rgb), 90%);
-  --glass-regular-wash: rgba(var(--sand-rgb), 88%);
-  --glass-clear-wash: rgba(var(--sand-rgb), 86%);
+  --glass-opaque-wash: rgba(var(--paper2-rgb), 88%);
+  /* A little more than the dark veil: dark ink on a light wash over black needs it to stay ahead. */
+  --glass-regular-wash: rgba(var(--sand-rgb), 80%);
+  --glass-clear-wash: rgba(var(--sand-rgb), 78%);
 }
 
-:is(.siteTabDock, .glassBar)[data-tone-moving] {
+[data-tone-moving] {
   --tone-glide: 340ms cubic-bezier(0.3, 0, 0.2, 1);
   transition:
     --ios-label var(--tone-glide),
@@ -175,7 +176,7 @@ html[data-theme="light"] .glassScope,
 }
 
 /* The tokens glide; the marks and the wash follow them frame by frame instead of fading after them. */
-:is(.siteTabDock, .glassBar)[data-tone-moving] :is(.cupertino-tab-trigger, .cupertino-glass-wash) {
+[data-tone-moving] :is(.cupertino-tab-trigger, .cupertino-glass-wash) {
   transition-duration: 0s;
 }
 
@@ -205,7 +206,7 @@ html[data-perf-filters="off"] .siteTabDock > .toneProbe {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.siteTabDock, .glassBar)[data-tone-moving] {
+  [data-tone-moving] {
     transition: none;
   }
 }

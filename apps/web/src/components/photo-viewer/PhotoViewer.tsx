@@ -27,6 +27,7 @@ import { prefetchImage } from "../../images/prefetch";
 import { useI18n } from "../../lib/i18n";
 import { lockViewport } from "../../lib/useScrollLock";
 import { GlassSurface, LiquidGlass } from "../../vendor/cupertinocn/liquid-glass";
+import { useBackdropTone } from "../../lib/useBackdropTone";
 import GlassBar, { type GlassBarItem } from "./GlassBar";
 import {
   coverTransform,
@@ -180,6 +181,9 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
   const panelRef = useRef<HTMLDivElement | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
   const detailControlsRef = useRef<HTMLDivElement | null>(null);
+  const closeGlassRef = useRef<HTMLButtonElement | null>(null);
+  const panelGlassRef = useRef<HTMLDivElement | null>(null);
+  const toolsRef = useRef<HTMLDivElement | null>(null);
   const setFrame = useCallback((element: HTMLDivElement | null) => {
     frameRef.current = element;
   }, []);
@@ -883,6 +887,11 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
     };
   }, [zoomBy]);
 
+  // Like the bars: each piece of glass keeps its marks readable over whatever is behind it.
+  useBackdropTone(closeGlassRef, { variant: navigation.glass, enabled: level === 2 && chrome });
+  useBackdropTone(panelGlassRef, { variant: "regular", enabled: level === 2 && chrome && info });
+  useBackdropTone(toolsRef, { variant: navigation.glass, enabled: level === 3 });
+
   /* ---- Render ---- */
 
   const title = getPhotoField(shown.photo.title, lang);
@@ -1050,6 +1059,7 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
       <div className="pvControls" inert={hidden}>
         <div className="pvCloseDock">
           <button
+            ref={closeGlassRef}
             type="button"
             className="cupertino cupertino-glass pvRound"
             aria-label={t("photo.back")}
@@ -1062,7 +1072,7 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
         </div>
 
         <div ref={panelRef} className="pvPanel" inert={!info}>
-          <div className="cupertino cupertino-glass pvPanelGlass">
+          <div ref={panelGlassRef} className="cupertino cupertino-glass pvPanelGlass">
             <GlassSurface
               variant="regular"
               strength={navigation.refraction}
@@ -1094,6 +1104,7 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
         onBlur={wake}
       >
         <LiquidGlass
+          ref={toolsRef}
           className="pvTools"
           variant={navigation.glass}
           strength={navigation.refraction}

@@ -22,8 +22,8 @@ const look = (tone: Tone): ToneLook => ({
   ink: tone.ink === "light" ? SAND : NAVY,
   wash:
     tone.ink === "light"
-      ? rgb(27, 42, 62, tone.veil ? 0.88 : 0.04)
-      : rgb(250, 246, 238, tone.veil ? 0.86 : 0.08)
+      ? rgb(27, 42, 62, tone.veil ? 0.72 : 0.04)
+      : rgb(250, 246, 238, tone.veil ? 0.72 : 0.08)
 });
 const fill = (color: Sample, count = 12): Sample[] => Array.from({ length: count }, () => color);
 const plain = (ink: "light" | "dark"): Tone => ({ ink, veil: false });

@@ -427,10 +427,25 @@ html[data-perf-filters="off"] .pvAmbient {
 
 .pvPanelGlass {
   border-radius: 28px;
-  /* Darker and more diffuse than the bar: text has to read over any photo. */
-  --glass-wash: rgb(13 24 36 / 39%);
+  /* Darker and more diffuse than the bar: text has to read over any photo. Set through the
+     variant's own token, which glides when the panel changes ink (lib/useBackdropTone.ts). */
+  --panel-dim: 39%;
   --glass-blur: 12px;
   --glass-saturate: 1.65;
+}
+
+.pvPanelGlass:not([data-ink="dark"], [data-veil]),
+.pvPanelGlass > .toneProbe[data-ink="light"]:not([data-veil]) {
+  --glass-regular-wash: rgb(13 24 36 / var(--panel-dim));
+}
+
+.pvPanelGlass[data-ink="dark"]:not([data-veil]),
+.pvPanelGlass > .toneProbe[data-ink="dark"]:not([data-veil]) {
+  --glass-regular-wash: rgba(var(--sand-rgb), var(--panel-dim));
+}
+
+.pvPanelGlass[data-ink="dark"] .pvPanelBody {
+  text-shadow: none;
 }
 
 .pvPanelBody {
@@ -466,7 +481,7 @@ html[data-perf-filters="off"] .pvAmbient {
 }
 
 .photoViewer[data-panel="sheet"] .pvPanelGlass {
-  --glass-wash: rgb(16 24 33 / 62%);
+  --panel-dim: 62%;
 }
 
 .photoViewer[data-panel="sheet"] .pvPanelBody {
@@ -513,7 +528,7 @@ html[data-perf-filters="off"] .pvAmbient {
 .pvInfoRule {
   margin: 21px 0;
   border: 0;
-  border-top: 1px solid rgb(255 255 255 / 27%);
+  border-top: 1px solid color-mix(in srgb, currentColor 27%, transparent);
 }
 
 .pvInfoCamera {

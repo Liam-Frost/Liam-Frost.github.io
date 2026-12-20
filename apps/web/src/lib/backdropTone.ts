@@ -150,6 +150,8 @@ export function pickTone(input: {
   const rank = (tone: Tone) => order.findIndex((entry) => sameTone(entry, tone));
   const best =
     order.find((tone) => score(tone) >= CONTRAST_TAKE) ??
+    // Nothing reads well: a veil that reads at all, the bar's own ink first.
+    order.find((tone) => tone.veil && score(tone) >= CONTRAST_LEAVE) ??
     order.reduce((a, b) => (score(b) > score(a) ? b : a));
   if (sameTone(best, current)) return current;
   // Still readable, and nothing milder has become good enough: stay.
