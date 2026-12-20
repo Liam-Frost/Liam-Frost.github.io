@@ -357,6 +357,20 @@ html[data-perf-filters="off"] .siteTabDock > .toneProbe {
     transform 180ms var(--ios-ease);
 }
 
+/*
+ * Lists that open over anything (the language menu, selects): denser and more blurred than other
+ * glass, because they are read. Without the blur (low-end tier) they are all but solid.
+ */
+:is(.siteLangPopup, .glassSelectPopup) {
+  --glass-wash: color-mix(in srgb, var(--ios-surface) 88%, transparent);
+  --glass-blur: 28px;
+  --glass-saturate: 1.5;
+}
+
+html[data-perf-filters="off"] :is(.siteLangPopup, .glassSelectPopup) {
+  --glass-wash: color-mix(in srgb, var(--ios-surface) 97%, transparent);
+}
+
 .siteLangPopup[data-starting-style],
 .siteLangPopup[data-ending-style] {
   opacity: 0;
