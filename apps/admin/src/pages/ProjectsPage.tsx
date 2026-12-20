@@ -1,4 +1,4 @@
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import type { AdminProject } from "@liam-frost/shared";
 import { ArrowDown, ArrowUp, EyeOff, FolderKanban, Plus, Star, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";

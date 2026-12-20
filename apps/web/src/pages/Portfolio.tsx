@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import PhotoCard from "../components/PhotoCard";
 import PhotoViewer from "../components/photo-viewer/PhotoViewer";
 import Reveal from "../components/Reveal";
+import { PhotoWallSkeleton } from "../components/skeleton/Skeleton";
 import GlassField from "../components/ui/GlassField";
 import GlassSelect from "../components/ui/GlassSelect";
 import { getPhotoField, getPhotoTags, type Photo } from "@liam-frost/content";
@@ -185,6 +186,7 @@ export default function PortfolioPage() {
 
         {status === "offline" && <p role="status">{t("portfolio.unavailable")}</p>}
         {status === "ready" && photos.length === 0 && <p>{t("portfolio.empty")}</p>}
+        {status === "loading" && <PhotoWallSkeleton label={t("common.loading")} count={12} />}
         <div className="masonry" aria-label="Photo gallery">
           {filtered.map((p, idx) => (
             <div key={p.id} className="masonryItem">

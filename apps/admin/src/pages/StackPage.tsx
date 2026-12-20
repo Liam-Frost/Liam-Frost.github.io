@@ -1,4 +1,4 @@
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import {
   STACK_PROVIDER_LABELS,
   type AdminStackCategory,

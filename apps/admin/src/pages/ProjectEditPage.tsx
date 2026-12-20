@@ -1,4 +1,4 @@
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import {
   PROJECT_KINDS,
   type AdminProject,

@@ -1,4 +1,4 @@
-import LoadingSkeleton from "./LoadingSkeleton";
+import { DrawerDetailSkeleton } from "./skeleton/Skeleton";
 import type { PersonRole, PublicMediaSummary } from "@liam-frost/shared";
 
 import { usePublicPerson } from "../data/useCollection";
@@ -47,7 +47,7 @@ export default function PersonDetail({
   return (
     <DetailDrawer id={id} labelledBy="person-detail-title" onClose={onClose}>
       {status === "loading" || status === "idle" ? (
-        <LoadingSkeleton label={t("collection.loading")} variant="detail" count={1} />
+        <DrawerDetailSkeleton label={t("collection.loading")} shape="round" />
       ) : null}
       {status === "missing" ? (
         <p className="sectionSubtitle">{t("collection.personNotFound")}</p>

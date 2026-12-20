@@ -1,4 +1,4 @@
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import type { AdminTrashItem, AdminTrashResponse } from "@liam-frost/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Download, ImageOff, RotateCcw, Trash2 } from "lucide-react";

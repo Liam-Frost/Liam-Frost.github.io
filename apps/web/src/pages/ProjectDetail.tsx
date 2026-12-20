@@ -1,6 +1,6 @@
 import { useSiteSettings } from "../data/useSiteSettings";
 import LoadingImage from "../components/LoadingImage";
-import LoadingSkeleton from "../components/LoadingSkeleton";
+import { ProjectDetailSkeleton } from "../components/skeleton/Skeleton";
 import {
   projectCollaborators,
   projectLines,
@@ -51,13 +51,7 @@ export default function ProjectDetailPage() {
   }, [title, owner]);
 
   if (status === "loading") {
-    return (
-      <section className="section">
-        <div className="container">
-          <LoadingSkeleton label={t("projects.loading")} variant="detail" />
-        </div>
-      </section>
-    );
+    return <ProjectDetailSkeleton label={t("projects.loading")} />;
   }
 
   if (!project) {

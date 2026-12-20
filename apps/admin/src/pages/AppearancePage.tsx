@@ -12,7 +12,7 @@ import { ArrowDown, ArrowUp, ArrowUpRight, X } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import SiteMark from "../../../web/src/components/SiteMark";
 import { refreshPresentation } from "../../../web/src/data/usePresentation";
 import { refreshSiteSettings } from "../../../web/src/data/useSiteSettings";

@@ -1,5 +1,5 @@
 import { useArrivalParams } from "../hooks/useArrivalParams";
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import type {
   AdminBatchRequest,
   AdminPerson,

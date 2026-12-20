@@ -1,7 +1,12 @@
 import { useSiteSettings } from "../data/useSiteSettings";
 import { refreshPresentation, usePresentation } from "../data/usePresentation";
 import { useStack } from "../data/useStack";
-import LoadingSkeleton from "../components/LoadingSkeleton";
+import {
+  ContactSkeleton,
+  HomeCollectionSkeleton,
+  PhotoWallSkeleton,
+  ProjectGridSkeleton
+} from "../components/skeleton/Skeleton";
 import PageLoading from "../components/PageLoading";
 import { useContactState } from "../data/useContact";
 import ContactIcon from "../components/ContactIcon";
@@ -176,7 +181,8 @@ export default function HomePage() {
         (projectStatus === "loading" ? (
           <section className="section" id="projects">
             <div className="container">
-              <LoadingSkeleton label={t("projects.loading")} count={2} />
+              <h2 className="sectionTitle">{t("projects.title")}</h2>
+              <ProjectGridSkeleton label={t("projects.loading")} count={2} />
             </div>
           </section>
         ) : featuredProjects.length ? (
@@ -207,7 +213,8 @@ export default function HomePage() {
         (collection.status === "loading" ? (
           <section className="section" id="watching">
             <div className="container">
-              <LoadingSkeleton label={t("collection.loading")} />
+              <h2 className="sectionTitle">{t("collection.home.title")}</h2>
+              <HomeCollectionSkeleton label={t("collection.loading")} />
             </div>
           </section>
         ) : (
@@ -222,7 +229,7 @@ export default function HomePage() {
             </Reveal>
 
             {photoStatus === "loading" ? (
-              <LoadingSkeleton label={t("featured.title")} />
+              <PhotoWallSkeleton label={t("featured.title")} count={8} />
             ) : (
               <div className="masonry" aria-label={t("featured.title")}>
                 {featured.map((p, idx) => (
@@ -248,7 +255,8 @@ export default function HomePage() {
         (contactLoading ? (
           <section className="section" id="contact">
             <div className="container">
-              <LoadingSkeleton label={t("contact.title")} variant="form" count={1} />
+              <h2 className="sectionTitle">{t("contact.title")}</h2>
+              <ContactSkeleton label={t("contact.title")} />
             </div>
           </section>
         ) : contact && (contact.email || contact.links.length > 0) ? (

@@ -1,4 +1,4 @@
-import LoadingSkeleton from "../../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../LoadingSkeleton";
 import { VITAL_THRESHOLDS, type AnalyticsVitalSummary } from "@liam-frost/shared";
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";

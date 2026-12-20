@@ -2,7 +2,7 @@ import { ADMIN_PASSWORD_MIN, type AdminAccountStatus } from "@liam-frost/shared"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import { SettingsPage, SettingsSection, SettingsState } from "../components/settings/SettingsUI";
 import { Field } from "../components/ui/Field";
 import { useToast } from "../components/ui/Toast";

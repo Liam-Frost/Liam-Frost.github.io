@@ -1,4 +1,4 @@
-import LoadingSkeleton from "../../../web/src/components/LoadingSkeleton";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import type { SpotifySettings } from "@liam-frost/shared";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
