@@ -2,6 +2,7 @@ import type { SiteSettingsGroups } from "@liam-frost/shared";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { cx } from "../../lib/cx";
+import { useBackdropTone } from "../../lib/useBackdropTone";
 import { TabBar, TabBarList, TabBarTrigger } from "../../vendor/cupertinocn/tab-bar";
 import { tabBarGlass, useLensTravel } from "../navigation/tabBarGlass";
 
@@ -60,6 +61,7 @@ export default function GlassBar({
     return () => cancelAnimationFrame(frame);
   }, [lit]);
   useLensTravel(root, visible ? resting : null);
+  useBackdropTone(root, { variant: navigation.glass });
 
   return (
     <div

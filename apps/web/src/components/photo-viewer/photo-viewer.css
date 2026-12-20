@@ -294,21 +294,32 @@ html[data-perf-filters="off"] .pvAmbient {
 }
 
 /* Over a photo the glass can be any brightness: the marks carry their own contrast. */
-.glassBar {
+.glassBar:not([data-ink="dark"]) {
   --ios-secondary: color-mix(in srgb, var(--sand) 94%, var(--navy));
 }
 
-/* The clear variant has next to no wash, which a bright sky shows through; here it gets a tint. */
-.photoViewer {
+/* The clear variant has next to no wash, which a bright sky shows through; here it gets a tint.
+   The bars go further on their own when that is not enough (lib/useBackdropTone.ts). */
+.photoViewer,
+.photoViewer [data-ink="light"]:not([data-veil]) {
   --glass-clear-wash: rgba(var(--navy-rgb), 30%);
 }
 
+/* A soft shadow under light marks; dark ones need none. */
+.glassBar {
+  --mark-shadow: 55%;
+}
+
+.glassBar[data-ink="dark"] {
+  --mark-shadow: 0%;
+}
+
 .glassBar .cupertino-tab-trigger {
-  text-shadow: 0 1px 3px rgb(4 9 16 / 55%);
+  text-shadow: 0 1px 3px rgb(4 9 16 / var(--mark-shadow));
 }
 
 .glassBar .cupertino-tab-trigger svg {
-  filter: drop-shadow(0 1px 2px rgb(4 9 16 / 50%));
+  filter: drop-shadow(0 1px 2px rgb(4 9 16 / var(--mark-shadow)));
   width: 23px;
   height: 23px;
   stroke-width: 1.9;

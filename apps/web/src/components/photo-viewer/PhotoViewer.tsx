@@ -992,6 +992,7 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
     <div
       ref={rootRef}
       className="photoViewer glassDark"
+      data-backdrop="#070b11"
       role="dialog"
       aria-modal="true"
       aria-label={t("photo.viewer", { title })}

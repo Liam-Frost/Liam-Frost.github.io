@@ -14,6 +14,7 @@ import { Link, useLocation } from "react-router";
 
 import { useI18n } from "../../lib/i18n";
 import { scrollToTop } from "../../lib/smoothScroll";
+import { useBackdropTone } from "../../lib/useBackdropTone";
 import { tabBarGlass, useLensTravel } from "./tabBarGlass";
 import { useScrollAdaptive } from "./useScrollAdaptive";
 import { isPlainClick, leaveMissingPage } from "./goHome";
@@ -61,6 +62,8 @@ export default function SiteTabBar({ settings }: { settings: SiteSettingsGroups[
 
   // A short stretch and settle whenever the selection moves, on top of the lens' spring.
   useLensTravel(root, active);
+  // The marks take the other ink, or a veil, only where the theme's own would be lost.
+  useBackdropTone(root, { variant: settings.glass });
 
   // While the bar changes size the lens tracks it directly instead of re-springing every frame.
   const showLabels = settings.showLabels && !collapsed;
