@@ -451,17 +451,15 @@ html[data-perf-filters="off"] .pvAmbient {
 .pvPanelBody {
   max-height: 76dvh;
   padding: 26px;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
+  height: auto;
   border-radius: inherit;
   text-shadow: 0 1px 4px rgb(0 0 0 / 20%);
   user-select: text;
   -webkit-user-select: text;
 }
 
-.pvPanelBody::-webkit-scrollbar {
-  display: none;
+.pvPanelScroll {
+  border-radius: inherit;
 }
 
 /* A sheet above the bar on narrow and upright screens (geometry.ts: panelMode). */

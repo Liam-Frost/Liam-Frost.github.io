@@ -13,8 +13,6 @@
   --blue: rgb(var(--blue-rgb));
   --mist: rgb(var(--mist-rgb));
   --sand: rgb(var(--sand-rgb));
-  --chevron-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eae0cf' stroke-opacity='0.8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --chevron-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23213448' stroke-opacity='0.7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Typography (per-language) */
   --font-zh:
@@ -48,7 +46,6 @@
   --border: rgba(var(--sand-rgb), 0.22);
   /* Opaque enough to read over anything: tooltips and opened select lists. */
   --popover: rgba(var(--ink2-rgb), 0.94);
-  --select-chevron: var(--chevron-dark);
   --surface-no-blur: color-mix(in srgb, var(--bg) 88%, var(--mist));
   --focus-ring: var(--mist);
   --light-card-tint: color-mix(in srgb, var(--sand) 22%, white);
@@ -138,7 +135,6 @@ html[data-theme="light"] {
   --faint: rgba(var(--navy-rgb), 0.76);
   --border: rgba(var(--navy-rgb), 0.16);
   --popover: color-mix(in srgb, var(--sand) 30%, rgba(255, 255, 255, 0.96));
-  --select-chevron: var(--chevron-light);
   --surface-no-blur: color-mix(in srgb, var(--sand) 30%, white);
   --focus-ring: color-mix(in srgb, var(--blue) 75%, var(--navy));
   --skeleton-shimmer: rgba(var(--blue-rgb), 0.16);
@@ -169,7 +165,6 @@ html[data-theme="light"] {
     --faint: rgba(var(--navy-rgb), 0.76);
     --border: rgba(var(--navy-rgb), 0.16);
     --popover: color-mix(in srgb, var(--sand) 30%, rgba(255, 255, 255, 0.96));
-    --select-chevron: var(--chevron-light);
     --surface-no-blur: color-mix(in srgb, var(--sand) 30%, white);
     --focus-ring: color-mix(in srgb, var(--blue) 75%, var(--navy));
     --skeleton-shimmer: rgba(var(--blue-rgb), 0.16);
@@ -323,16 +318,12 @@ img {
 */
 html[data-perf-filters="off"] .photoCard,
 html[data-perf-filters="off"] .photoOverlay,
-html[data-perf-filters="off"] .backdrop,
-html[data-perf-filters="off"] .input,
-html[data-perf-filters="off"] .select {
+html[data-perf-filters="off"] .backdrop {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
-html[data-perf-filters="off"] .photoCard,
-html[data-perf-filters="off"] .input,
-html[data-perf-filters="off"] .select {
+html[data-perf-filters="off"] .photoCard {
   background-color: var(--surface-no-blur);
 }
 
@@ -1716,6 +1707,15 @@ html[data-theme="light"] .stackDetail {
     height: auto;
     max-height: min(86dvh, 640px);
     border-radius: 20px 20px 0 0;
+  }
+
+  .mediaDrawer.isCompact .mediaDrawerScroll {
+    height: auto;
+  }
+
+  .mediaDrawer.isCompact .mediaDrawerBody {
+    height: auto;
+    max-height: min(86dvh, 640px);
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
 
@@ -1927,132 +1927,6 @@ html[data-theme="light"] .stackDetail {
   gap: 10px;
   flex-wrap: wrap;
   align-items: center;
-}
-
-.input {
-  border-radius: 14px;
-  padding: 12px 12px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--text);
-  outline: none;
-  min-width: 240px;
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-}
-
-.input::placeholder {
-  color: var(--faint);
-}
-
-.input:focus {
-  border-color: rgba(var(--mist-rgb), 0.5);
-  box-shadow: 0 0 0 3px rgba(var(--mist-rgb), 0.22);
-}
-
-/*
- * Native <select> in the site's style: our own arrow and focus ring instead of the browser's, so the
- * keyboard, screen reader and phone pickers stay native. Browsers with customizable selects
- * (appearance: base-select) also get the opened list in the same glass style; others show their own.
- */
-.select {
-  appearance: none;
-  -webkit-appearance: none;
-  border-radius: 14px;
-  padding: 12px 38px 12px 12px;
-  border: 1px solid var(--border);
-  background-color: var(--card);
-  background-image: var(--select-chevron);
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 16px;
-  color: var(--text);
-  font: inherit;
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  cursor: pointer;
-  outline: none;
-  transition:
-    border-color 160ms var(--ease),
-    box-shadow 160ms var(--ease);
-}
-
-.select:hover {
-  border-color: rgba(var(--mist-rgb), 0.42);
-}
-
-.select:focus-visible {
-  border-color: rgba(var(--mist-rgb), 0.5);
-  box-shadow: 0 0 0 3px rgba(var(--mist-rgb), 0.22);
-}
-
-.select option {
-  background-color: var(--bg2);
-  color: var(--text);
-}
-
-.selectSmall {
-  padding: 10px 34px 10px 12px;
-  border-radius: 12px;
-  background-position: right 10px center;
-}
-
-@supports (appearance: base-select) {
-  .select,
-  .select::picker(select) {
-    appearance: base-select;
-  }
-
-  .select {
-    display: inline-flex;
-    align-items: center;
-    background-image: none;
-  }
-
-  .select::picker-icon {
-    content: "";
-    width: 16px;
-    height: 16px;
-    margin-inline-start: auto;
-    background: var(--select-chevron) center / 16px no-repeat;
-    transition: rotate 180ms var(--ease);
-  }
-
-  .select:open::picker-icon {
-    rotate: 180deg;
-  }
-
-  .select::picker(select) {
-    margin-block: 6px;
-    padding: 5px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--popover);
-    color: var(--text);
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(16px) saturate(1.2);
-  }
-
-  .select option {
-    padding: 8px 10px;
-    border-radius: 9px;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .select option:hover,
-  .select option:focus-visible {
-    background: rgba(var(--mist-rgb), 0.2);
-    outline: none;
-  }
-
-  .select option:checked {
-    font-weight: 650;
-  }
-
-  .select option::checkmark {
-    color: var(--accent2);
-  }
 }
 
 /* Tooltip (components/Tooltip.tsx): the site's styled replacement for title tooltips. */
@@ -4062,8 +3936,18 @@ html[data-theme="light"] .stackDetail {
 .mediaDrawer {
   width: min(560px, 100vw);
   height: 100dvh;
-  overflow-y: auto;
+  overflow: hidden;
   border-radius: var(--radius) 0 0 var(--radius);
+  padding: 0;
+}
+
+.mediaDrawerScroll {
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* The part that scrolls (components/ui/ScrollArea.tsx). */
+.mediaDrawerBody {
   padding: 18px 22px 28px;
   display: grid;
   align-content: start;
@@ -4090,6 +3974,9 @@ html[data-theme="light"] .stackDetail {
 @media (max-width: 560px) {
   .mediaDrawer {
     border-radius: 0;
+  }
+
+  .mediaDrawerBody {
     padding: 14px 16px 24px;
   }
 }

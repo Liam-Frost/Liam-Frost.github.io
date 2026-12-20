@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { To } from "react-router";
 
 import { useI18n, type Key } from "../lib/i18n";
+import GlassSelect from "./ui/GlassSelect";
 import MediaCard from "./MediaCard";
 
 /** Kinds in the order the summary names them. */
@@ -93,18 +94,13 @@ export default function YearReview({
       <div className="reviewHead">
         <h2 className="groupTitle">{t("review.title", { year })}</h2>
         {years.length > 1 ? (
-          <select
-            className="select selectSmall"
-            aria-label={t("review.year")}
-            value={year}
-            onChange={(e) => setPicked(e.target.value)}
-          >
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
+          <GlassSelect
+            small
+            label={t("review.year")}
+            value={String(year)}
+            onChange={setPicked}
+            options={years.map((y) => ({ value: String(y), label: String(y) }))}
+          />
         ) : null}
       </div>
 
