@@ -14,6 +14,7 @@ import { track } from "../lib/analytics";
 import { PlayAllButton } from "../components/PlayButton";
 import { MUSIC_VIEWS, musicGroups, type MusicView } from "../data/musicGroups";
 import Reveal from "../components/Reveal";
+import GlassSelect from "../components/ui/GlassSelect";
 import { useCollection } from "../data/useCollection";
 import { cx } from "../lib/cx";
 import { useI18n, type Key } from "../lib/i18n";
@@ -297,48 +298,42 @@ export default function CollectionPage() {
 
                   <div className="collectionSelects">
                     {genres.length ? (
-                      <select
-                        className="select selectSmall"
-                        aria-label={t("collection.filter.genre")}
+                      <GlassSelect
+                        small
+                        label={t("collection.filter.genre")}
                         value={genre}
-                        onChange={(e) => setGenre(e.target.value)}
-                      >
-                        <option value="">{t("collection.filter.anyGenre")}</option>
-                        {genres.map(([id, name]) => (
-                          <option key={id} value={id}>
-                            {name}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={setGenre}
+                        options={[
+                          { value: "", label: t("collection.filter.anyGenre") },
+                          ...genres.map(([id, name]) => ({ value: id, label: name }))
+                        ]}
+                      />
                     ) : null}
                     {years.length > 1 ? (
-                      <select
-                        className="select selectSmall"
-                        aria-label={t("collection.filter.year")}
+                      <GlassSelect
+                        small
+                        label={t("collection.filter.year")}
                         value={year}
-                        onChange={(e) => setYear(e.target.value)}
-                      >
-                        <option value="">{t("collection.filter.anyYear")}</option>
-                        {years.map((y) => (
-                          <option key={y} value={y}>
-                            {y}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={setYear}
+                        options={[
+                          { value: "", label: t("collection.filter.anyYear") },
+                          ...years.map((y) => ({ value: String(y), label: String(y) }))
+                        ]}
+                      />
                     ) : null}
-                    <select
-                      className="select selectSmall"
-                      aria-label={t("collection.filter.rating")}
-                      value={minRating}
-                      onChange={(e) => setMinRating(Number(e.target.value))}
-                    >
-                      <option value={0}>{t("collection.filter.anyRating")}</option>
-                      {[5, 4, 3].map((n) => (
-                        <option key={n} value={n}>
-                          {t("collection.filter.minRating", { n })}
-                        </option>
-                      ))}
-                    </select>
+                    <GlassSelect
+                      small
+                      label={t("collection.filter.rating")}
+                      value={String(minRating)}
+                      onChange={(value) => setMinRating(Number(value))}
+                      options={[
+                        { value: "0", label: t("collection.filter.anyRating") },
+                        ...[5, 4, 3].map((n) => ({
+                          value: String(n),
+                          label: t("collection.filter.minRating", { n })
+                        }))
+                      ]}
+                    />
                     <div
                       className="collectionView"
                       role="group"

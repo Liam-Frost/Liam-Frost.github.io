@@ -4,6 +4,8 @@ import { useSearchParams } from "react-router";
 import PhotoCard from "../components/PhotoCard";
 import PhotoViewer from "../components/photo-viewer/PhotoViewer";
 import Reveal from "../components/Reveal";
+import GlassField from "../components/ui/GlassField";
+import GlassSelect from "../components/ui/GlassSelect";
 import { getPhotoField, getPhotoTags, type Photo } from "@liam-frost/content";
 import { usePhotos } from "../data/usePhotos";
 import { cx } from "../lib/cx";
@@ -148,8 +150,7 @@ export default function PortfolioPage() {
             </div>
 
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-              <input
-                className="input"
+              <GlassField
                 value={query}
                 onChange={(e) => {
                   setRefined(true);
@@ -159,18 +160,18 @@ export default function PortfolioPage() {
                 aria-label={t("portfolio.search")}
               />
 
-              <select
-                className="select"
+              <GlassSelect
                 value={sort}
-                onChange={(e) => {
+                onChange={(value) => {
                   setRefined(true);
-                  setSort(e.target.value as SortMode);
+                  setSort(value as SortMode);
                 }}
-                aria-label="Sort"
-              >
-                <option value="new">{t("portfolio.sort.new")}</option>
-                <option value="old">{t("portfolio.sort.old")}</option>
-              </select>
+                label="Sort"
+                options={[
+                  { value: "new", label: t("portfolio.sort.new") },
+                  { value: "old", label: t("portfolio.sort.old") }
+                ]}
+              />
             </div>
           </div>
 

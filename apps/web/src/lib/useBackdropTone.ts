@@ -18,10 +18,16 @@ type Variant = "regular" | "clear" | "opaque";
 /** Sample points across the bar: columns by rows. */
 const COLUMNS = 6;
 const ROWS = 2;
-/** While the page scrolls, look this often; the colours themselves glide (navigation.css). */
+/** Two looks are at least this far apart. */
 const BUSY_MS = 110;
+/** While the page moves, wait until it has been still this long before looking. */
+const SETTLE_MS = 180;
+/** A long, unbroken, slow scroll still gets a look this often, so the bar is not left unreadable. */
+const MOVING_MS = 1600;
+/** Faster than this (px/s) the page is being flung: nothing is read until it slows down. */
+const FLING_SPEED = 1200;
 /** A look is kept at least this long, so a busy page cannot make the bar flash. */
-const DWELL_MS = 420;
+const DWELL_MS = 700;
 /** A little longer than the glide in navigation.css (340ms). */
 const GLIDE_MS = 400;
 /** Nothing told us the backdrop changed (a slideshow, a video poster): look again now and then. */
@@ -352,7 +358,8 @@ export function useBackdropTone(
     };
 
     function schedule() {
-      if (stopped || frame) return;
+      // While the page moves, `later` decides when to look.
+      if (stopped || frame || movingSince) return;
       const since = performance.now() - lastRun;
       if (since < BUSY_MS) {
         window.clearTimeout(timer);
@@ -361,19 +368,47 @@ export function useBackdropTone(
       }
       frame = requestAnimationFrame(evaluate);
     }
-    /** Now, and once more when whatever is moving has settled. */
+    /**
+     * Movement (scrolling, animations): look once it has settled, not on the way. Sampling during a
+     * fling costs frames and makes the bar change with every block that passes under it.
+     */
     let settle = 0;
+    let movingSince = 0;
+    let seenAt = 0;
+    let seenY = 0;
+    const later = () => {
+      const now = performance.now();
+      movingSince ||= now;
+      if (now - seenAt >= 50) {
+        const speed = (Math.abs(window.scrollY - seenY) * 1000) / (now - seenAt);
+        if (seenAt && speed > FLING_SPEED) movingSince = now;
+        seenAt = now;
+        seenY = window.scrollY;
+      }
+      window.clearTimeout(settle);
+      settle = window.setTimeout(
+        () => {
+          movingSince = 0;
+          schedule();
+        },
+        Math.max(0, Math.min(SETTLE_MS, movingSince + MOVING_MS - now))
+      );
+    };
+    /** A single change (a resize, a theme): now, and once more when it has settled. */
     const soon = () => {
       schedule();
-      window.clearTimeout(settle);
-      settle = window.setTimeout(schedule, 480);
+      later();
     };
 
     const passive = { passive: true, capture: true } as const;
-    const windowEvents = ["scroll", "resize", "pointerup", "keyup", "wheel"] as const;
-    const documentEvents = ["load", "transitionend", "animationend", "visibilitychange"] as const;
+    const windowEvents = ["resize", "pointerup", "keyup"] as const;
+    const documentEvents = ["visibilitychange"] as const;
+    const windowMotion = ["scroll", "wheel"] as const;
+    const documentMotion = ["load", "transitionend", "animationend"] as const;
     for (const type of windowEvents) window.addEventListener(type, soon, passive);
     for (const type of documentEvents) document.addEventListener(type, soon, passive);
+    for (const type of windowMotion) window.addEventListener(type, later, passive);
+    for (const type of documentMotion) document.addEventListener(type, later, passive);
     const themes = new MutationObserver(soon);
     themes.observe(document.documentElement, {
       attributes: true,
@@ -395,6 +430,8 @@ export function useBackdropTone(
       window.clearInterval(idle);
       for (const type of windowEvents) window.removeEventListener(type, soon, passive);
       for (const type of documentEvents) document.removeEventListener(type, soon, passive);
+      for (const type of windowMotion) window.removeEventListener(type, later, passive);
+      for (const type of documentMotion) document.removeEventListener(type, later, passive);
       themes.disconnect();
       scheme.removeEventListener("change", soon);
       sizes.disconnect();

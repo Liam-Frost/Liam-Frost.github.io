@@ -52,6 +52,7 @@ import {
   type View,
   type ZoomMode
 } from "./geometry";
+import ScrollArea from "../ui/ScrollArea";
 import PhotoInfo from "./PhotoInfo";
 import PhotoSlide, { type SlideStatus } from "./PhotoSlide";
 import { decodeImage, photoSources, screenEdge, type PhotoSources } from "./sources";
@@ -1089,9 +1090,9 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
               chroma={false}
               interactive={false}
             />
-            <div className="pvPanelBody">
+            <ScrollArea className="pvPanelScroll" viewportClassName="pvPanelBody">
               <PhotoInfo photo={shown.photo} titleId={titleId} />
-            </div>
+            </ScrollArea>
           </div>
         </div>
 
