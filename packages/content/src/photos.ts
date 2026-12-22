@@ -23,7 +23,16 @@ export type Photo = {
   featured?: boolean;
   /** Generated sizes for uploaded photos, smallest first. Absent for external (Flickr) photos. */
   variants?: PhotoVariant[];
+  /**
+   * The picture's colours on a coarse grid, for choosing readable ink over it without reading its
+   * pixels: PHOTO_TONE_GRID × PHOTO_TONE_GRID cells, row by row from the top left, three bytes
+   * (sRGB red, green, blue) each, in base64. Absent until the server has measured the image.
+   */
+  tones?: string;
 };
+
+/** Cells along each edge of a photo's tone grid, whatever the photo's shape. */
+export const PHOTO_TONE_GRID = 8;
 
 export type PhotoVariant = {
   width: number;

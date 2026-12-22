@@ -32,6 +32,7 @@ export default function PhotoCard({ photo, onOpen, priority = false }: Props) {
         className="photoImg"
         baseUrl={photo.src}
         variants={photo.variants}
+        tones={photo.tones}
         originalWidth={photo.width}
         originalHeight={photo.height}
         variant="grid"

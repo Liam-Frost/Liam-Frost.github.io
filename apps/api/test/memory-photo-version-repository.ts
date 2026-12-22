@@ -69,6 +69,14 @@ export class MemoryPhotoVersionRepository implements PhotoVersionRepository {
     return next;
   }
 
+  async setTones(id: string, tones: string) {
+    const row = this.rows.get(id);
+    if (!row) return null;
+    const next = { ...row, tones };
+    this.rows.set(id, next);
+    return next;
+  }
+
   async delete(id: string) {
     const row = this.rows.get(id) ?? null;
     this.rows.delete(id);

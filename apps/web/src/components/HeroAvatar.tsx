@@ -1,3 +1,4 @@
+import LoadingImage from "./LoadingImage";
 import { useState } from "react";
 
 function isDarkLineArt(image: HTMLImageElement): boolean {
@@ -45,7 +46,7 @@ export default function HeroAvatar({ src }: { src: string }) {
   }
 
   return (
-    <img
+    <LoadingImage
       className="avatarPhoto"
       src={src}
       alt=""

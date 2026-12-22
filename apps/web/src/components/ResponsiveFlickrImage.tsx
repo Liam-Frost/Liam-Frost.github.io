@@ -40,6 +40,9 @@ type Props = {
 
   // Generated sizes of an uploaded (non-Flickr) photo, smallest first.
   variants?: PhotoVariant[];
+
+  // The photo's measured tones (Photo.tones), for glass bars that pass over the picture.
+  tones?: string;
 };
 
 type ThumbSuffix = "n" | "z" | "c" | "b";
@@ -154,7 +157,8 @@ export default function ResponsiveFlickrImage({
   sizes,
   onLoadNaturalSize,
   fit = "contain",
-  variants
+  variants,
+  tones
 }: Props) {
   const { config } = useQuality();
 
@@ -413,6 +417,7 @@ export default function ResponsiveFlickrImage({
   return (
     <LoadingImage
       className={className}
+      data-tones={tones}
       src={gridSrc}
       srcSet={gridSrcSet}
       sizes={sizes ?? defaultGridSizes}

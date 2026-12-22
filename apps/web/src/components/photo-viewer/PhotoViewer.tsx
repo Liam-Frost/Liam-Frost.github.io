@@ -24,6 +24,7 @@ import { createPortal } from "react-dom";
 
 import { useSiteSettings } from "../../data/useSiteSettings";
 import { prefetchImage } from "../../images/prefetch";
+import { meanTone } from "../../lib/photoTones";
 import { useI18n } from "../../lib/i18n";
 import { lockViewport } from "../../lib/useScrollLock";
 import { GlassSurface, LiquidGlass } from "../../vendor/cupertinocn/liquid-glass";
@@ -1025,7 +1026,7 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
       data-closing={closing || undefined}
     >
       <div className="pvBackdrop" aria-hidden="true">
-        <Ambient url={previewFor(shown.photo)} />
+        <Ambient url={previewFor(shown.photo)} tones={shown.photo.tones} />
         <div className="pvVeil" />
         <div className="pvCanvas" />
       </div>
@@ -1043,6 +1044,7 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
           <PhotoSlide
             key={shown.previous.id}
             alt=""
+            tones={shown.previous.tones}
             sources={sourcesFor(shown.previous)}
             preview={previewFor(shown.previous)}
             detail={false}
@@ -1054,6 +1056,7 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
         <PhotoSlide
           key={shown.photo.id}
           alt={getPhotoField(shown.photo.alt, lang) || title}
+          tones={shown.photo.tones}
           sources={sources}
           preview={previewFor(shown.photo)}
           detail={level === 3}
@@ -1174,21 +1177,22 @@ export default function PhotoViewer({ photos, photoId, onNavigate, onClose, getO
  * Light from the photo itself: its small preview, blurred wide, behind everything. Two layers trade
  * places by opacity alone, so the blur is never animated; a run of quick changes settles on the last.
  */
-function Ambient({ url }: { url: string }) {
-  const [layers, setLayers] = useState<{ urls: [string, string]; active: 0 | 1 }>({
-    urls: [url, ""],
+function Ambient({ url, tones }: { url: string; tones?: string }) {
+  type Layer = { url: string; tones?: string };
+  const [layers, setLayers] = useState<{ pair: [Layer, Layer]; active: 0 | 1 }>({
+    pair: [{ url, tones }, { url: "" }],
     active: 0
   });
-  const current = layers.urls[layers.active];
+  const current = layers.pair[layers.active].url;
   useEffect(() => {
     if (url === current) return;
     const controller = new AbortController();
     const show = () =>
       setLayers((now) => {
         const next = now.active === 0 ? 1 : 0;
-        const urls: [string, string] = [...now.urls];
-        urls[next] = url;
-        return { urls, active: next };
+        const pair: [Layer, Layer] = [...now.pair];
+        pair[next] = { url, tones };
+        return { pair, active: next };
       });
     // A little after the photo, and only once the picture can be painted.
     const timer = window.setTimeout(
@@ -1199,14 +1203,18 @@ function Ambient({ url }: { url: string }) {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [url, current]);
+  }, [url, tones, current]);
   return (
     <div className="pvAmbient">
-      {layers.urls.map((layer, i) => (
+      {layers.pair.map((layer, i) => (
         <div
           key={i}
           className={i === layers.active ? "isOn" : undefined}
-          style={layer ? { backgroundImage: `url("${layer.replace(/"/g, "%22")}")` } : undefined}
+          // Blurred this far the picture is close to one colour, which the glass over it can use.
+          data-backdrop={meanTone(layer.tones)}
+          style={
+            layer.url ? { backgroundImage: `url("${layer.url.replace(/"/g, "%22")}")` } : undefined
+          }
         />
       ))}
     </div>

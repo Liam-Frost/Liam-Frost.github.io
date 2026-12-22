@@ -1,3 +1,4 @@
+import LoadingImage from "./LoadingImage";
 import { useGenreLabel } from "../lib/useGenreLabel";
 import { DrawerDetailSkeleton } from "./skeleton/Skeleton";
 import { useCollectionItem } from "../data/useCollection";
@@ -62,7 +63,7 @@ export default function MediaDetail({
           <div className="mediaDrawerHead">
             <div className={isMusic ? "mediaDrawerPoster isSquare" : "mediaDrawerPoster"}>
               {item.poster ? (
-                <img
+                <LoadingImage
                   src={item.poster.variants[item.poster.variants.length - 1].url}
                   srcSet={imageSrcSet(item.poster)}
                   sizes="180px"

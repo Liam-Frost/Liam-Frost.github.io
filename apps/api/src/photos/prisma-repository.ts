@@ -51,6 +51,7 @@ function toData(patch: PhotoPatch): Prisma.PhotoUpdateInput {
   if (patch.storageKey !== undefined) data.storageKey = patch.storageKey;
   if (patch.variants !== undefined) data.variants = json(patch.variants);
   if (patch.source !== undefined) data.source = json(patch.source);
+  if (patch.tones !== undefined) data.tones = patch.tones;
   if (patch.width !== undefined) data.width = patch.width;
   if (patch.height !== undefined) data.height = patch.height;
   if (patch.currentVersionId !== undefined) data.currentVersionId = patch.currentVersionId;

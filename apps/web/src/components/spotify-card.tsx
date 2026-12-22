@@ -1,3 +1,4 @@
+import LoadingImage from "./LoadingImage";
 import type { SpotifyTrack } from "@liam-frost/shared";
 import { SiSpotify } from "@icons-pack/react-simple-icons";
 
@@ -26,7 +27,7 @@ export function SpotifyCard({
     <div className={cn("spotifyCard", className)}>
       {track.image ? (
         <div className="spotifyCardBackdrop" aria-hidden="true">
-          <img src={track.image} alt="" />
+          <LoadingImage src={track.image} alt="" />
           <div className="spotifyCardBackdropShade" />
         </div>
       ) : null}
@@ -38,7 +39,7 @@ export function SpotifyCard({
         aria-label={isPlaying ? "Pause Spotify preview" : "Play Spotify preview"}
       >
         {track.image ? (
-          <img src={track.image} alt={track.title} className="spotifyCardCover" />
+          <LoadingImage src={track.image} alt={track.title} className="spotifyCardCover" />
         ) : null}
         <div className={cn("spotifyCardDisc", isPlaying && "isPlaying")}>
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110">
