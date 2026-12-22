@@ -40,7 +40,7 @@ const TRANSPARENT: Rgba = { r: 0, g: 0, b: 0, a: 0 };
 /* ---- Reading pictures ---- */
 
 type Pixels = { w: number; h: number; data: Uint8ClampedArray };
-type Reading = { src: string; pixels: Pixels | "pending" | "unreadable" };
+type Reading = { src: string; pixels: Pixels | "unreadable" };
 const readings = new WeakMap<Element, Reading>();
 
 function rasterize(source: CanvasImageSource, w: number, h: number): Pixels | null {
@@ -61,40 +61,22 @@ function rasterize(source: CanvasImageSource, w: number, h: number): Pixels | nu
   }
 }
 
-/** The pixels of an <img>, read once per file. A file the page may not read is asked for again with CORS. */
-function pixelsOf(image: HTMLImageElement, changed: () => void): Pixels | "pending" | "unreadable" {
+/**
+ * The pixels of an <img>, read once per file. Only what the page has already downloaded is read:
+ * a file from another site that may not be read stays unread, since asking for it again with
+ * CORS would download every such picture a second time.
+ */
+function pixelsOf(image: HTMLImageElement): Pixels | "unreadable" {
   const src = image.currentSrc || image.src;
   const known = readings.get(image);
   if (known && known.src === src) return known.pixels;
-  const direct = rasterize(image, image.naturalWidth, image.naturalHeight);
-  if (direct) {
-    readings.set(image, { src, pixels: direct });
-    return direct;
-  }
-  const reading: Reading = { src, pixels: "pending" };
-  readings.set(image, reading);
-  const copy = new Image();
-  copy.crossOrigin = "anonymous";
-  copy.decoding = "async";
-  copy.onload = () => {
-    reading.pixels = rasterize(copy, copy.naturalWidth, copy.naturalHeight) ?? "unreadable";
-    changed();
-  };
-  copy.onerror = () => {
-    reading.pixels = "unreadable";
-    changed();
-  };
-  copy.src = src;
-  return "pending";
+  const pixels = rasterize(image, image.naturalWidth, image.naturalHeight) ?? "unreadable";
+  readings.set(image, { src, pixels });
+  return pixels;
 }
 
 /** The colour of a picture at a viewport point; "outside" where object-fit leaves the box empty. */
-function pictureAt(
-  image: HTMLImageElement,
-  x: number,
-  y: number,
-  changed: () => void
-): Sample | "outside" {
+function pictureAt(image: HTMLImageElement, x: number, y: number): Sample | "outside" {
   if (!image.complete || !image.naturalWidth) return "outside";
   const box = image.getBoundingClientRect();
   if (!box.width || !box.height) return "outside";
@@ -114,8 +96,8 @@ function pictureAt(
   const u = (x - box.left - (box.width - width) / 2) / width;
   const v = (y - box.top - (box.height - height) / 2) / height;
   if (u < 0 || u > 1 || v < 0 || v > 1) return "outside";
-  const pixels = pixelsOf(image, changed);
-  if (pixels === "pending" || pixels === "unreadable") return null;
+  const pixels = pixelsOf(image);
+  if (pixels === "unreadable") return null;
   const px = Math.min(pixels.w - 1, Math.floor(u * pixels.w));
   const py = Math.min(pixels.h - 1, Math.floor(v * pixels.h));
   const i = (py * pixels.w + px) * 4;
@@ -177,8 +159,7 @@ function colourBehind(
   y: number,
   ground: Rgba,
   cache: Map<Element, Sample | "none">,
-  untouchable: HTMLImageElement[],
-  changed: () => void
+  untouchable: HTMLImageElement[]
 ): Sample {
   const stack = document.elementsFromPoint(x, y);
   // Only what lies under the bar: drop the bar itself and whatever is drawn above it.
@@ -199,7 +180,7 @@ function colourBehind(
   for (const element of stack.slice(from)) {
     let paint: Sample | "none" | "outside";
     if (element instanceof HTMLImageElement) {
-      paint = pictureAt(element, x, y, changed);
+      paint = pictureAt(element, x, y);
       if (paint === "outside") paint = paintOf(element, cache);
     } else if (element instanceof HTMLVideoElement || element instanceof HTMLCanvasElement) {
       paint = null;
@@ -333,9 +314,7 @@ export function useBackdropTone(
           const x = box.left + (box.width * (column + 0.5)) / COLUMNS;
           const y = box.top + (box.height * (row + 0.5)) / ROWS;
           if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
-          samples.push(
-            colourBehind(element, x, y, { ...ground, a: 1 }, cache, untouchable, schedule)
-          );
+          samples.push(colourBehind(element, x, y, { ...ground, a: 1 }, cache, untouchable));
         }
       }
       const plain: Tone = { ink: base, veil: false };
