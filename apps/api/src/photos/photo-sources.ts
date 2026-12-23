@@ -27,7 +27,10 @@ const FLICKR_STATIC =
 /** An image ready to be put on a photo: its new image fields, and suggestions for the details. */
 export type PhotoImage = {
   fields: Required<
-    Pick<PhotoPatch, "src" | "storage" | "storageKey" | "variants" | "source" | "width" | "height">
+    Pick<
+      PhotoPatch,
+      "src" | "storage" | "storageKey" | "variants" | "source" | "tones" | "width" | "height"
+    >
   >;
   exif: ExifSuggestions;
   /** A title suggestion (file name, Flickr title). */
@@ -78,6 +81,7 @@ export async function hostImage(
       storageKey,
       variants: image.variants.map(({ width, height }): StoredVariant => ({ width, height })),
       source: from,
+      tones: image.tones,
       width: image.width,
       height: image.height
     },
@@ -131,7 +135,7 @@ export class PhotoSources {
     const from = source("url", url, this.now());
     if (mode === "import")
       return hostImage(this.deps.store, photoId, await processImage(data), from, title);
-    const { width, height, exif } = await inspectImage(data);
+    const { width, height, exif, tones } = await inspectImage(data);
     return {
       fields: {
         src: url,
@@ -139,6 +143,7 @@ export class PhotoSources {
         storageKey: null,
         variants: null,
         source: from,
+        tones,
         width,
         height
       },

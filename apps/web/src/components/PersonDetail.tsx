@@ -1,3 +1,4 @@
+import LoadingImage from "./LoadingImage";
 import { DrawerDetailSkeleton } from "./skeleton/Skeleton";
 import type { PersonRole, PublicMediaSummary } from "@liam-frost/shared";
 
@@ -58,7 +59,7 @@ export default function PersonDetail({
           <div className="mediaDrawerHead">
             <div className="mediaDrawerPoster isSquare isRound">
               {person.photo ? (
-                <img
+                <LoadingImage
                   src={person.photo.variants[person.photo.variants.length - 1].url}
                   srcSet={imageSrcSet(person.photo)}
                   sizes="180px"

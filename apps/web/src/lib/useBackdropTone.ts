@@ -12,6 +12,7 @@ import {
   type Tone,
   type ToneLook
 } from "./backdropTone";
+import { decodeTones } from "./photoTones";
 
 type Variant = "regular" | "clear" | "opaque";
 
@@ -40,7 +41,7 @@ const TRANSPARENT: Rgba = { r: 0, g: 0, b: 0, a: 0 };
 /* ---- Reading pictures ---- */
 
 type Pixels = { w: number; h: number; data: Uint8ClampedArray };
-type Reading = { src: string; pixels: Pixels | "unreadable" };
+type Reading = { src: string; tones: string | undefined; pixels: Pixels | "unreadable" };
 const readings = new WeakMap<Element, Reading>();
 
 function rasterize(source: CanvasImageSource, w: number, h: number): Pixels | null {
@@ -62,16 +63,18 @@ function rasterize(source: CanvasImageSource, w: number, h: number): Pixels | nu
 }
 
 /**
- * The pixels of an <img>, read once per file. Only what the page has already downloaded is read:
- * a file from another site that may not be read stays unread, since asking for it again with
- * CORS would download every such picture a second time.
+ * The pixels of an <img>, read once per file, without any request of our own. A file from another
+ * site may not be read: there the photo's measured tones (`data-tones`) stand in, and a picture
+ * that has none stays unread.
  */
 function pixelsOf(image: HTMLImageElement): Pixels | "unreadable" {
   const src = image.currentSrc || image.src;
+  const tones = image.dataset.tones;
   const known = readings.get(image);
-  if (known && known.src === src) return known.pixels;
-  const pixels = rasterize(image, image.naturalWidth, image.naturalHeight) ?? "unreadable";
-  readings.set(image, { src, pixels });
+  if (known && known.src === src && known.tones === tones) return known.pixels;
+  const pixels =
+    rasterize(image, image.naturalWidth, image.naturalHeight) ?? decodeTones(tones) ?? "unreadable";
+  readings.set(image, { src, tones, pixels });
   return pixels;
 }
 
@@ -118,10 +121,12 @@ function paintOf(element: Element, cache: Map<Element, Sample | "none">): Sample
   const cached = cache.get(element);
   if (cached !== undefined) return cached;
   let paint: Sample | "none" = "none";
+  const style = getComputedStyle(element);
   const declared = element instanceof HTMLElement ? parseColor(element.dataset.backdrop) : null;
-  if (declared) paint = declared;
+  // A layer faded out (one of two that cross-fade) paints nothing, whatever its background.
+  if (style.opacity === "0") paint = "none";
+  else if (declared) paint = declared;
   else {
-    const style = getComputedStyle(element);
     const color = parseColor(style.backgroundColor) ?? TRANSPARENT;
     const image = style.backgroundImage;
     if (image && image !== "none") {

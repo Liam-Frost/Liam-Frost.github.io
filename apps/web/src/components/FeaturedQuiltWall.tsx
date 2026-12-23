@@ -1,4 +1,4 @@
-import LoadingImage from "./LoadingImage";
+import LoadingImage, { ImageFailed } from "./LoadingImage";
 import {
   resolveFeaturedWall,
   type FeaturedWallSettings,
@@ -240,7 +240,10 @@ function QuiltTile({
   const className = `featuredWallTile${playing ? " isPlaying" : ""}${selectedSpotify && embed ? " isSelected" : ""}`;
   const content = (
     <>
-      {unavailable ? (
+      {unavailable && cover.src ? (
+        // There is a cover, but it could not be loaded: the site's one placeholder for that.
+        <ImageFailed label={t("collection.wall.missing")} />
+      ) : unavailable ? (
         <span className="featuredWallMissing" role="img" aria-label={t("collection.wall.missing")}>
           <span aria-hidden="true">{title.slice(0, 1)}</span>
         </span>

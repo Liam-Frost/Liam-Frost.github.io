@@ -1,3 +1,4 @@
+import LoadingImage from "./LoadingImage";
 import "./loading-skeleton.css";
 import {
   stackInitials,
@@ -106,7 +107,7 @@ function RelatedProjectItem({ project }: { project: PublicStackProject }) {
     <Link className="stackRelatedItem" to={`/projects/${project.slug}`}>
       <span className="stackRelatedThumb" aria-hidden="true">
         {project.thumbnail ? (
-          <img
+          <LoadingImage
             src={project.thumbnail.url}
             width={project.thumbnail.width}
             height={project.thumbnail.height}

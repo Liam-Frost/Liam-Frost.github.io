@@ -14,6 +14,7 @@ export type SlideStatus = "loading" | "ready" | "failed";
  */
 export default function PhotoSlide({
   alt,
+  tones,
   sources,
   preview,
   detail,
@@ -26,6 +27,8 @@ export default function PhotoSlide({
   onStatus
 }: {
   alt: string;
+  /** The photo's measured tones (Photo.tones), for the glass over the picture. */
+  tones?: string;
   sources: PhotoSources;
   /** The quick first picture: the page's own thumbnail when it is there, else the preview file. */
   preview: string;
@@ -149,6 +152,7 @@ export default function PhotoSlide({
             // A retry asks for the same address again.
             key={retry}
             className="pvImg"
+            data-tones={tones}
             src={preview}
             alt={best ? "" : alt}
             draggable={false}
@@ -157,7 +161,15 @@ export default function PhotoSlide({
             onError={() => setPreviewState("failed")}
           />
         ) : null}
-        {best ? <img className="pvImg isBest" src={best.url} alt={alt} draggable={false} /> : null}
+        {best ? (
+          <img
+            className="pvImg isBest"
+            data-tones={tones}
+            src={best.url}
+            alt={alt}
+            draggable={false}
+          />
+        ) : null}
       </div>
     </div>
   );

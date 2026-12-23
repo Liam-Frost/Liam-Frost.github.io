@@ -47,7 +47,8 @@ export function toPublicPhoto(row: PhotoRow, store: LocalImageStore): Photo {
     width: row.width,
     height: row.height,
     featured: row.featured,
-    ...(variants.length ? { variants } : {})
+    ...(variants.length ? { variants } : {}),
+    ...(row.tones ? { tones: row.tones } : {})
   };
 }
 

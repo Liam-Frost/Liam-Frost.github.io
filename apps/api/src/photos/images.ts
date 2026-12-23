@@ -6,6 +6,7 @@ import { describeImage } from "../assets/describe";
 import type { LocalImageStore } from "../storage/local";
 import { readExif, type ExifSuggestions } from "./exif";
 import { variantFileName } from "./mapping";
+import { measureTones } from "./tones";
 
 // Keep file handles short-lived (Windows cannot delete files sharp still holds).
 sharp.cache(false);
@@ -35,6 +36,8 @@ export type ProcessedImage = {
   width: number;
   height: number;
   variants: { width: number; height: number; data: Buffer }[];
+  /** The image's colours on a coarse grid (see Photo.tones). */
+  tones: string;
   /** The untouched input: its bytes, or the path of the temporary file it was received into. */
   original: {
     source: Buffer | string;
@@ -97,7 +100,7 @@ async function readImage(input: Buffer | string) {
 /** Size and EXIF of an image that is shown from its own address (not processed or stored). */
 export async function inspectImage(input: Buffer) {
   const { width, height, exif } = await readImage(input);
-  return { width, height, exif };
+  return { width, height, exif, tones: await measureTones(input) };
 }
 
 /** An image received into a file, with what was measured while receiving it. */
@@ -143,10 +146,13 @@ async function renderImage(source: Buffer | ReceivedFile, waitMs: number): Promi
     variants.push({ width: info.width, height: info.height, data });
   }
 
+  const tones = await measureTones({ data: base.data, raw });
+
   return {
     width,
     height,
     variants,
+    tones,
     original: { source: input, extension: ORIGINAL_EXTENSIONS[meta.format!]!, ...measured },
     exif,
     timings: {

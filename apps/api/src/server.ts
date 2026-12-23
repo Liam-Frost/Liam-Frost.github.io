@@ -79,6 +79,7 @@ import { StorageManager } from "./assets/storage";
 import { ImageLedger } from "./assets/ledger";
 import { registerAdminStorageRoutes } from "./routes/admin-storage";
 import { backfillPhotoAssets, backfillSectionAssets } from "./assets/backfill";
+import { backfillPhotoTones } from "./photos/tones";
 import { PrismaAssetRepository } from "./assets/prisma-repository";
 import type { AssetRepository } from "./assets/types";
 import type { PhotoRepository } from "./photos/types";
@@ -220,6 +221,11 @@ export type BuildServerOptions = {
   photoFetch?: typeof fetch;
   /** Host name resolution for photo links; defaults to DNS. */
   photoLookup?: (host: string) => Promise<string[]>;
+  /**
+   * Measure the tones of photos from before tones existed, beside start-up. Off unless asked for:
+   * it downloads linked images, which only the running server should do.
+   */
+  measureExistingPhotos?: boolean;
   /** Requests to Steam (sign-in check, Web API, store); defaults to fetch. */
   steamFetch?: typeof fetch;
   /** One track's Spotify preview; defaults to its embed page. */
@@ -257,6 +263,7 @@ export async function buildServer({
   steamFetch = fetch,
   photoFetch,
   photoLookup,
+  measureExistingPhotos = false,
   trackPreview = (trackId: string) => fetchTrackPreview(trackId)
 }: BuildServerOptions = {}) {
   const app = Fastify({
@@ -623,6 +630,30 @@ export async function buildServer({
         if (added) app.log.info({ added }, "Registered existing photo images");
       })
       .catch((error) => app.log.warn({ err: error }, "Cannot register existing photo images"));
+  if (measureExistingPhotos && photos && photoVersions) {
+    // Linked images a host refused are asked for again later, not only at the next start.
+    let again: NodeJS.Timeout | undefined;
+    const measure = () =>
+      void backfillPhotoTones({
+        photos,
+        versions: photoVersions,
+        store,
+        maxBytes: config.uploads.maxBytes,
+        fetchImpl: photoFetch,
+        lookup: photoLookup
+      })
+        .then((result) => {
+          if (result.measured || result.unreadable || result.waiting)
+            app.log.info(result, "Measured the tones of existing photos");
+          if (result.waiting) {
+            again = setTimeout(measure, 6 * 60 * 60 * 1000);
+            again.unref();
+          }
+        })
+        .catch((error) => app.log.warn({ err: error }, "Cannot measure existing photos' tones"));
+    measure();
+    app.addHook("onClose", async () => clearTimeout(again));
+  }
   registerAdminProjectRoutes(app, auth, projects, store, config.uploads.maxBytes, stack);
   registerPhotoRoutes(app, photos, store);
   registerProjectRoutes(app, projects, store);
@@ -727,7 +758,7 @@ export async function startServer() {
     .setGlobalProxyFromEnv;
   if (proxyEnv && typeof setGlobalProxyFromEnv === "function") setGlobalProxyFromEnv();
 
-  const app = await buildServer({ config });
+  const app = await buildServer({ config, measureExistingPhotos: true });
   if (!config.admin.configured) {
     app.log.warn(
       "Admin authentication is not configured; set ADMIN_PASSWORD_HASH and ADMIN_SESSION_SECRET"
