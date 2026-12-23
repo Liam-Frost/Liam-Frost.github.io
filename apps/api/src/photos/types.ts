@@ -27,6 +27,8 @@ export type PhotoRow = {
   variants: StoredVariant[] | null;
   /** Where the image came from; null before sources were recorded. */
   source: PhotoSource | null;
+  /** The image's colours on a coarse grid (see Photo.tones); unset or null until measured. */
+  tones?: string | null;
   visibility: PhotoVisibility;
   featured: boolean;
   sortOrder: number;
@@ -51,6 +53,7 @@ export type PhotoPatch = Partial<
     | "storageKey"
     | "variants"
     | "source"
+    | "tones"
     | "width"
     | "height"
     | "title"

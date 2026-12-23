@@ -8,7 +8,7 @@ import type { PhotoRow, StoredVariant } from "./types";
 /** The fields that make up an image: copied from the current version onto the photo. */
 export type ImageFields = Pick<
   PhotoRow,
-  "src" | "storage" | "storageKey" | "variants" | "source" | "width" | "height"
+  "src" | "storage" | "storageKey" | "variants" | "source" | "tones" | "width" | "height"
 >;
 
 /** One image of a photo, independent of Prisma. */
@@ -37,6 +37,8 @@ export interface PhotoVersionRepository {
   listTrashed(): Promise<VersionRow[]>;
   create(version: NewVersion): Promise<VersionRow>;
   setLabel(id: string, label: string): Promise<VersionRow | null>;
+  /** Records the measured tones of a version's image. */
+  setTones(id: string, tones: string): Promise<VersionRow | null>;
   delete(id: string): Promise<VersionRow | null>;
   /** Removes whatever is left of a deleted photo's versions. */
   removeAll(photoId: string): Promise<void>;
@@ -48,6 +50,7 @@ export const imageFields = (row: ImageFields): ImageFields => ({
   storageKey: row.storageKey,
   variants: row.variants,
   source: row.source,
+  tones: row.tones ?? null,
   width: row.width,
   height: row.height
 });
@@ -125,6 +128,7 @@ export class PrismaPhotoVersionRepository implements PhotoVersionRepository {
         storageKey: version.storageKey,
         variants: json(version.variants),
         source: json(version.source),
+        tones: version.tones ?? null,
         width: version.width,
         height: version.height,
         ...(version.createdAt ? { createdAt: version.createdAt } : {})
@@ -134,8 +138,16 @@ export class PrismaPhotoVersionRepository implements PhotoVersionRepository {
   }
 
   async setLabel(id: string, label: string) {
+    return this.set(id, { label });
+  }
+
+  async setTones(id: string, tones: string) {
+    return this.set(id, { tones });
+  }
+
+  private async set(id: string, data: { label: string } | { tones: string }) {
     try {
-      return toRow(await this.prisma.photoVersion.update({ where: { id }, data: { label } }));
+      return toRow(await this.prisma.photoVersion.update({ where: { id }, data }));
     } catch (error) {
       if (missing(error)) return null;
       throw error;

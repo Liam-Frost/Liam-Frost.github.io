@@ -1,3 +1,4 @@
+import LoadingImage from "../components/LoadingImage";
 import { useGenreLabel } from "../lib/useGenreLabel";
 import { CollectionSkeleton } from "../components/skeleton/Skeleton";
 import type { MediaKind, MediaStatus, PublicMediaSummary } from "@liam-frost/shared";
@@ -442,10 +443,10 @@ function GroupCovers({ covers, round }: { covers: string[]; round?: boolean }) {
     >
       {covers.length >= 4 ? (
         covers.map((cover) => (
-          <img key={cover} src={cover} alt="" loading="lazy" decoding="async" />
+          <LoadingImage key={cover} src={cover} alt="" loading="lazy" decoding="async" />
         ))
       ) : covers[0] ? (
-        <img src={covers[0]} alt="" loading="lazy" decoding="async" />
+        <LoadingImage src={covers[0]} alt="" loading="lazy" decoding="async" />
       ) : (
         <span className="mediaPosterEmpty" aria-hidden="true">
           ♪
