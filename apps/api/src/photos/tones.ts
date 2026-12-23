@@ -82,9 +82,14 @@ export async function backfillPhotoTones(deps: ToneBackfillDeps) {
     try {
       bytes = await imageBytes(image, deps);
     } catch {
-      remoteOpen = false;
-      result.waiting += 1;
-      return null;
+      // Only a refused download closes the door on the other downloads; a file that cannot be
+      // read from disk is that image's problem alone.
+      if (image.storage === "local") bytes = null;
+      else {
+        remoteOpen = false;
+        result.waiting += 1;
+        return null;
+      }
     }
     try {
       if (!bytes) throw new Error("No file");
@@ -111,7 +116,11 @@ export async function backfillPhotoTones(deps: ToneBackfillDeps) {
     if (!current && !photo.currentVersionId) current = await measure(photo);
     // The photo shows its current version: it may have been measured while the photo was not.
     current ??= versions.find((version) => version.id === photo.currentVersionId)?.tones ?? null;
-    if (current && current !== photo.tones) await deps.photos.update(photo.id, { tones: current });
+    if (!current || current === photo.tones) continue;
+    // Measuring takes a while: the photo may show another image by now, whose tones came with it.
+    const now = await deps.photos.get(photo.id);
+    if (now && now.currentVersionId === photo.currentVersionId && now.src === photo.src)
+      await deps.photos.update(photo.id, { tones: current });
   }
   return result;
 }

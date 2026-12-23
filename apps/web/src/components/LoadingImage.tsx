@@ -20,11 +20,20 @@ export default function LoadingImage({
   const [pending, setPending] = useState(true);
   const [failedAddress, setFailedAddress] = useState<string | null>(null);
   const failed = failedAddress === address;
+  // The blank pixel is square: where the box takes its shape from the picture (height: auto), the
+  // declared size has to keep it instead.
+  const width = Number(props.width);
+  const height = Number(props.height);
+  const shape =
+    failed && width > 0 && height > 0 && props.style?.aspectRatio === undefined
+      ? { aspectRatio: `${width} / ${height}` }
+      : null;
   useLayoutEffect(() => setPending(true), [props.src]);
   return (
     <img
       {...props}
       {...(failed ? { src: BLANK, srcSet: undefined, sizes: undefined } : null)}
+      style={shape ? { ...props.style, ...shape } : props.style}
       data-image-failed={failed || undefined}
       className={[
         className,

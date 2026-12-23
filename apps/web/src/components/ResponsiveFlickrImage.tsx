@@ -327,7 +327,8 @@ export default function ResponsiveFlickrImage({
   const placeholderStyle: CSSProperties | undefined =
     config.images.placeholderStrategy === "solid"
       ? {
-          background: "var(--card)"
+          // Only the colour: the failure placeholder paints its icon as a background image.
+          backgroundColor: "var(--card)"
         }
       : undefined;
 

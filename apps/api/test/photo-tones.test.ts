@@ -164,3 +164,29 @@ describe("photo tones on the site", () => {
     }
   });
 });
+
+describe("photo tones backfill under change", () => {
+  it("does not write an old image's tones onto a photo that shows another image by now", async () => {
+    const store = new LocalImageStore(mkdtempSync(join(tmpdir(), "lf-tones-")));
+    const photos = new MemoryPhotoRepository();
+    const versions = new MemoryPhotoVersionRepository();
+    const row = remotePhoto();
+    const first = await versions.create({ photoId: row.id, ...imageFields(row) });
+    await photos.create({ ...row, currentVersionId: first.id });
+    await backfillPhotoTones({
+      photos,
+      versions,
+      store,
+      maxBytes: 1_000_000,
+      lookup: async () => ["93.184.216.34"],
+      fetchImpl: (async () => {
+        // The admin switches the photo to another image while the first is being downloaded.
+        await photos.update(row.id, { currentVersionId: "another", tones: "theirs" });
+        return new Response(new Uint8Array(plain), { headers: { "content-type": "image/jpeg" } });
+      }) as typeof fetch,
+      sleep: async () => undefined
+    });
+    expect((await photos.get(row.id))!.tones).toBe("theirs");
+    expect((await versions.get(first.id))!.tones).toBeTruthy();
+  });
+});
