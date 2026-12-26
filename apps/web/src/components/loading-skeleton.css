@@ -135,6 +135,15 @@ html[data-page-hidden="true"] .loadingSkeleton-image {
   background-position: center;
   background-size: clamp(16px, 28%, 40px) auto;
 }
+/*
+ * An image that was sized by its own pixels and declares no size would shrink to the blank pixel:
+ * give it a box to show the placeholder in, never larger than its container. Zero specificity, so
+ * any size a caller sets still wins.
+ */
+:where(img.imageFailed:not([width])) {
+  min-width: min(240px, 100%);
+  min-height: min(180px, 100%);
+}
 span.imageFailed {
   display: block;
   width: 100%;
